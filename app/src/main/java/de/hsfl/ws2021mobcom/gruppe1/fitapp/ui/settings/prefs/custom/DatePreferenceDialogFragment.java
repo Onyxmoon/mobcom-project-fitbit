@@ -58,7 +58,7 @@ public class DatePreferenceDialogFragment extends PreferenceDialogFragmentCompat
     protected void onBindDialogView(View view) {
         super.onBindDialogView(view);
 
-        mDatePicker.updateDate(mLastYear, mLastMonth - 1, mLastDay);
+        mDatePicker.updateDate(mLastYear, mLastMonth, mLastDay);
     }
 
     @Override
