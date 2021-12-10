@@ -43,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
         mAppBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.nav_home, R.id.nav_tracking_bikerun, R.id.nav_tracking_windsurf, R.id.nav_tracking_sup, R.id.nav_tracking_sail, R.id.nav_tracking_cardio, R.id.nav_tracking_track)
+                R.id.nav_home, R.id.nav_tracking_bikerun, R.id.nav_tracking_windsurf, R.id.nav_tracking_sup, R.id.nav_tracking_sail, R.id.nav_tracking_cardio, R.id.nav_tracking_track, R.id.nav_settings)
                 .setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
