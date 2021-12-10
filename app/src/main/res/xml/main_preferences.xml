@@ -1,0 +1,77 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory app:title="@string/preferences_header_profile">
+
+        <EditTextPreference
+            app:key="preferences_profile_name"
+            app:title="@string/preferences_profile_name"
+            app:useSimpleSummaryProvider="true" />
+
+        <de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.settings.prefs.custom.DatePreference
+            app:key="preferences_profile_birthdate"
+            app:title="@string/preferences_profile_birthday"
+            app:useSimpleSummaryProvider="true"/>
+
+        <EditTextPreference
+            app:key="preferences_profile_weight"
+            app:title="@string/preferences_profile_weight"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            app:key="preferences_profile_height"
+            app:title="@string/preferences_profile_height"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <ListPreference
+            app:defaultValue="no_answer"
+            app:entries="@array/gender_entries"
+            app:entryValues="@array/gender_values"
+            app:key="preferences_profile_gender"
+            app:title="@string/preferences_profile_gender"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="no_answer"
+            app:entries="@array/fitness_entries"
+            app:entryValues="@array/fitness_values"
+            app:key="preferences_profile_fitnessLevel"
+            app:title="@string/preferences_profile_fitnessLevel"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/preferences_header_communication">
+
+        <EditTextPreference
+            app:key="preferences_communication_mail"
+            app:title="@string/preferences_communication_mail"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <SwitchPreferenceCompat
+            app:dependency="preferences_communication_mail"
+            app:key="preferences_communication_mailOptIn"
+            app:summaryOff="@string/preferences_communication_mailOptIn_summaryOff"
+            app:summaryOn="@string/preferences_communication_mailOptIn_summaryOn"
+            app:title="@string/preferences_communication_mailOptIn" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/preferences_header_externalServices">
+        <Preference
+            app:key="preferences_externalServices_navigate_heartrateSensor"
+            app:title="@string/preferences_externalServices_navigate_heartrateSensor"
+            app:fragment="">
+        </Preference>
+
+        <Preference
+            app:key="preferences_externalServices_navigate_googleFit"
+            app:title="@string/preferences_externalServices_navigate_googleFit"
+            app:fragment="">
+        </Preference>
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

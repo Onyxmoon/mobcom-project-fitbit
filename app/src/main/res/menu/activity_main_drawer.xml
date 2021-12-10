@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@drawable/ic_baseline_home_24"
+            android:title="@string/menu_home" />
+        <item
+            android:id="@+id/nav_tracking_bikerun"
+            android:icon="@drawable/ic_baseline_directions_bike_24"
+            android:title="@string/menu_tracking_bikerun" />
+        <item
+            android:id="@+id/nav_tracking_windsurf"
+            android:icon="@drawable/ic_windsurfsea_89166"
+            android:title="@string/menu_tracking_windsurf" />
+        <item
+            android:id="@+id/nav_tracking_sup"
+            android:icon="@drawable/ic_sup"
+            android:title="@string/menu_tracking_sup" />
+        <item
+            android:id="@+id/nav_tracking_sail"
+            android:icon="@drawable/ic_sailing"
+            android:title="@string/menu_tracking_sail" />
+        <item
+            android:id="@+id/nav_tracking_cardio"
+            android:icon="@drawable/ic_baseline_heart_broken_24"
+            android:title="@string/menu_tracking_cardio" />
+        <item
+            android:id="@+id/nav_tracking_track"
+            android:icon="@drawable/ic_track"
+            android:title="@string/menu_tracking_track" />
+    </group>
+
+    <item android:id="@+id/file"
+        android:title="@string/menu_header_miscellaneous" >
+        <menu>
+            <item android:id="@+id/nav_settings"
+                android:title="@string/menu_settings"
+                android:icon="@drawable/ic_baseline_settings_24"/>
+            <item android:id="@+id/nav_about"
+                android:title="@string/menu_about"
+                android:icon="@drawable/ic_baseline_info_24"/>
+        </menu>
+    </item>
+
+
+</menu>
