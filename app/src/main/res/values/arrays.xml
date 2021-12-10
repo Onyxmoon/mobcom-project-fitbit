@@ -1,0 +1,42 @@
+<resources>
+    <!-- Reply Preference -->
+    <string-array name="reply_entries">
+        <item>Reply</item>
+        <item>Reply to all</item>
+    </string-array>
+
+    <string-array name="reply_values">
+        <item>reply</item>
+        <item>reply_all</item>
+    </string-array>
+
+    <!-- Gender Preference -->
+    <string-array name="gender_entries">
+        <item>Not specified</item>
+        <item>Female</item>
+        <item>Male</item>
+        <item>Diverse</item>
+    </string-array>
+
+    <string-array name="gender_values">
+        <item>no_answer</item>
+        <item>female</item>
+        <item>male</item>
+        <item>diverse</item>
+    </string-array>
+
+    <!-- Fitness status Preference -->
+    <string-array name="fitness_entries">
+        <item>Not specified</item>
+        <item>Beginner</item>
+        <item>Intermediate</item>
+        <item>Athletic</item>
+    </string-array>
+
+    <string-array name="fitness_values">
+        <item>no_answer</item>
+        <item>beginner</item>
+        <item>intermediate</item>
+        <item>athletic</item>
+    </string-array>
+</resources>

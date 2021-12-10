@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@+id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.home.HomeFragment"
+        android:label="@string/menu_home"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/nav_tracking_bikerun"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.bikerun.BikeRunFragment"
+        android:label="@string/menu_tracking_bikerun"
+        tools:layout="@layout/fragment_tracking_bikerun" />
+    <fragment
+        android:id="@+id/nav_tracking_windsurf"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.windsurf.WindsurfFragment"
+        android:label="@string/menu_tracking_windsurf"
+        tools:layout="@layout/fragment_tracking_windsurf" />
+    <fragment
+        android:id="@+id/nav_tracking_sup"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.sup.StandUpPaddlingFragment"
+        android:label="@string/menu_tracking_sup"
+        tools:layout="@layout/fragment_tracking_sup" />
+    <fragment
+        android:id="@+id/nav_tracking_sail"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.sail.SailFragment"
+        android:label="@string/menu_tracking_sail"
+        tools:layout="@layout/fragment_tracking_sail" />
+    <fragment
+        android:id="@+id/nav_tracking_cardio"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.cardio.CardioFragment"
+        android:label="@string/menu_tracking_cardio"
+        tools:layout="@layout/fragment_tracking_cardio" />
+    <fragment
+        android:id="@+id/nav_tracking_track"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.track.TrackFragment"
+        android:label="@string/menu_tracking_track"
+        tools:layout="@layout/fragment_tracking_track" />
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.settings.SettingsFragment"
+        android:label="@string/menu_settings"
+        app:enterAnim="@anim/nav_default_enter_anim"
+        app:exitAnim="@anim/nav_default_exit_anim"/>
+</navigation>
