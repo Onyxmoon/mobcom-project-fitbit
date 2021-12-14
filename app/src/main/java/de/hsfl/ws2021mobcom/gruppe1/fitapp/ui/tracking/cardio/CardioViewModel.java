@@ -9,7 +9,7 @@ public class CardioViewModel extends ViewModel {
 
     public CardioViewModel() {
         mText = new MutableLiveData<>();
-        mText.setValue("This is bike run fragment");
+        mText.setValue("This is cardio fragment");
     }
 
     public LiveData<String> getText() {

@@ -28,6 +28,7 @@
     <!-- Fitness status Preference -->
     <string-array name="fitness_entries">
         <item>Not specified</item>
+        <item>Breathlessness</item>
         <item>Beginner</item>
         <item>Intermediate</item>
         <item>Athletic</item>
@@ -35,6 +36,7 @@
 
     <string-array name="fitness_values">
         <item>no_answer</item>
+        <item>breathlessness</item>
         <item>beginner</item>
         <item>intermediate</item>
         <item>athletic</item>
