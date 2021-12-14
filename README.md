@@ -13,3 +13,8 @@ This repository contains the project data for the homework project of the subjec
 ## Authors
 
 - [Philipp Borucki - 690114 (@phbo9846)](http://gitlab.inf.fh-flensburg.de/phbo9846)
+- [Lio Lennertz - 690702 (@lule9165)](http://gitlab.inf.fh-flensburg.de/lule9165)
+- [Marvin Mathiebe - 690878 (@mama1561)](http://gitlab.inf.fh-flensburg.de/mama1561)
+- [Melina Preuß - 690704 (@mepr4326)](http://gitlab.inf.fh-flensburg.de/mepr4326)
+- [Christian Schnoor - 690722 (@chsc3127)](http://gitlab.inf.fh-flensburg.de/chsc3127)
+- [Jule Schröder - 691059 (@jusc1806)](http://gitlab.inf.fh-flensburg.de/jusc1806)

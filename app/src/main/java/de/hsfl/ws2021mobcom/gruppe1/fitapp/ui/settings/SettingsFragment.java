@@ -10,12 +10,15 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import java.util.Objects;
 
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.MainActivity;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.R;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.settings.prefs.custom.DatePreference;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.settings.prefs.custom.DatePreferenceDialogFragment;
@@ -25,7 +28,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         this.setPreferencesFromResource(R.xml.main_preferences, rootKey);
-
 
         EditTextPreference preferencesProfileHeight =
                 Objects.requireNonNull(getPreferenceManager().
@@ -50,7 +52,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             super.onDisplayPreferenceDialog(preference);
         }
     }
-
 
 
     private void onBindEditTextDecimal(@NonNull EditText editText) {

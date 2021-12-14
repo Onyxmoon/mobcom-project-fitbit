@@ -47,4 +47,5 @@
     <string name="preferences_header_communication">Communication</string>
     <string name="preferences_externalServices_navigate_heartrateSensor">Set up heart rate sensor</string>
     <string name="preferences_externalServices_navigate_googleFit">Set up Google Fit connection</string>
+    <string name="menu_settings_heartrate">Heart rate sensor</string>
 </resources>
