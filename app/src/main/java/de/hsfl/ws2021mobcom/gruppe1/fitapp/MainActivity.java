@@ -1,12 +1,19 @@
 package de.hsfl.ws2021mobcom.gruppe1.fitapp;
 
+import android.Manifest;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.navigation.NavigationView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.ActivityOptionsCompat;
+import androidx.core.content.PermissionChecker;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -29,6 +36,9 @@ public class MainActivity extends AppCompatActivity
     private ActivityMainBinding binding;
     private NavHeaderMainBinding navHeaderMainBinding;
     private SharedPreferences.OnSharedPreferenceChangeListener onSharedPreferenceChangeListener;
+
+    private final String TAG = "MainActivity";
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +76,11 @@ public class MainActivity extends AppCompatActivity
         onSharedPreferenceChangeListener = this::onSharedPreferenceChanged;
         PreferenceManager.getDefaultSharedPreferences(this)
                 .registerOnSharedPreferenceChangeListener(onSharedPreferenceChangeListener);
+
+        // Check for permissions
+        checkAndRequestPermissions();
     }
+
 
     @Override
     public boolean onSupportNavigateUp() {
@@ -118,13 +132,65 @@ public class MainActivity extends AppCompatActivity
                 .setText(description);
     }
 
+
+
     // TODO
     private void onFabClick(View view) {
         Snackbar.make(view, "TODO: Feature not implemented, yet.", Snackbar.LENGTH_LONG)
                 .setAction("Action", null).show();
     }
 
-    public ActivityMainBinding getBinding() {
-        return binding;
+    private void checkAndRequestPermissions() {
+        if (PermissionChecker.checkSelfPermission(this,
+                Manifest.permission.ACCESS_FINE_LOCATION)
+                == PermissionChecker.PERMISSION_DENIED
+                || PermissionChecker.checkSelfPermission(this,
+                Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PermissionChecker.PERMISSION_DENIED) {
+
+            demandLocationPermission.launch(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION }
+                    , ActivityOptionsCompat.makeBasic());
+        }
     }
+
+    ActivityResultLauncher<String[]> demandLocationPermission =
+            registerForActivityResult(new ActivityResultContracts
+                            .RequestMultiplePermissions(), result -> {
+                        Boolean fineLocationGranted = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            fineLocationGranted = result.getOrDefault(
+                                    Manifest.permission.ACCESS_FINE_LOCATION, false);
+                        } else {
+                            fineLocationGranted = result.get(
+                                    Manifest.permission.ACCESS_FINE_LOCATION);
+                        }
+                        Boolean coarseLocationGranted = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            coarseLocationGranted = result.getOrDefault(
+                                    Manifest.permission.ACCESS_COARSE_LOCATION, false);
+                        } else {
+                            coarseLocationGranted = result.get(
+                                    Manifest.permission.ACCESS_COARSE_LOCATION);
+                        }
+                        if (fineLocationGranted != null && fineLocationGranted) {
+                            // Precise location access granted.
+                            Log.d(TAG, "locationPermissionRequest: granted");
+                        } else if (coarseLocationGranted != null && coarseLocationGranted) {
+                            // Only approximate location access granted.
+                            Log.d(TAG, "locationPermissionRequest: just coarse");
+                            this.demandLocationPermission.launch(new String[]{
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                            });
+                        } else {
+                            // No location access granted.
+                            Log.d(TAG, "locationPermissionRequest: denied");
+                            this.demandLocationPermission.launch(new String[]{
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                            });
+                        }
+                    }
+            );
 }
