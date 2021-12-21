@@ -2,6 +2,7 @@ package de.hsfl.ws2021mobcom.gruppe1.fitapp;
 
 import android.Manifest;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -12,8 +13,10 @@ import com.google.android.material.navigation.NavigationView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.content.PermissionChecker;
+import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -23,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
+
+import java.util.ArrayList;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.ActivityMainBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.NavHeaderMainBinding;
@@ -68,10 +73,6 @@ public class MainActivity extends AppCompatActivity
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
-
-        // Set click listener
-        binding.appBarMain.fab.setOnClickListener(this::onFabClick);
-
         // Reflect preferences
         onSharedPreferenceChangeListener = this::onSharedPreferenceChanged;
         PreferenceManager.getDefaultSharedPreferences(this)
@@ -108,7 +109,8 @@ public class MainActivity extends AppCompatActivity
             case "preferences_profile_gender":
 
             case "preferences_profile_birthdate":
-                setNavHeaderContent(); break;
+                setNavHeaderContent();
+                break;
         }
     }
 
@@ -132,27 +134,28 @@ public class MainActivity extends AppCompatActivity
                 .setText(description);
     }
 
-
-
-    // TODO
-    private void onFabClick(View view) {
-        Snackbar.make(view, "TODO: Feature not implemented, yet.", Snackbar.LENGTH_LONG)
-                .setAction("Action", null).show();
-    }
-
     private void checkAndRequestPermissions() {
-        if (PermissionChecker.checkSelfPermission(this,
+        ArrayList<String> permissionToRequest = new ArrayList<>();
+        if (ActivityCompat.checkSelfPermission(this,
                 Manifest.permission.ACCESS_FINE_LOCATION)
-                == PermissionChecker.PERMISSION_DENIED
-                || PermissionChecker.checkSelfPermission(this,
+                == PackageManager.PERMISSION_DENIED
+                || ActivityCompat.checkSelfPermission(this,
                 Manifest.permission.ACCESS_COARSE_LOCATION)
-                == PermissionChecker.PERMISSION_DENIED) {
+                == PackageManager.PERMISSION_DENIED) {
 
-            demandLocationPermission.launch(new String[]{
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION }
-                    , ActivityOptionsCompat.makeBasic());
+            permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            permissionToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         }
+
+        if (ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_DENIED) {
+
+            permissionToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        }
+
+        this.demandLocationPermission
+                .launch((String[])permissionToRequest.toArray(new String[0]));
     }
 
     ActivityResultLauncher<String[]> demandLocationPermission =
@@ -174,22 +177,40 @@ public class MainActivity extends AppCompatActivity
                             coarseLocationGranted = result.get(
                                     Manifest.permission.ACCESS_COARSE_LOCATION);
                         }
+                        Boolean writeExternalStoragePermission = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            writeExternalStoragePermission = result.getOrDefault(
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE, false);
+                        } else {
+                            writeExternalStoragePermission = result.get(
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                        }
+                        ArrayList<String> permissionToRequest = new ArrayList<>();
                         if (fineLocationGranted != null && fineLocationGranted) {
                             // Precise location access granted.
                             Log.d(TAG, "locationPermissionRequest: granted");
                         } else if (coarseLocationGranted != null && coarseLocationGranted) {
                             // Only approximate location access granted.
                             Log.d(TAG, "locationPermissionRequest: just coarse");
-                            this.demandLocationPermission.launch(new String[]{
-                                    Manifest.permission.ACCESS_FINE_LOCATION
-                            });
+                            permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
                         } else {
                             // No location access granted.
                             Log.d(TAG, "locationPermissionRequest: denied");
-                            this.demandLocationPermission.launch(new String[]{
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                            });
+                            permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                            permissionToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+
+                        }
+
+                        if (writeExternalStoragePermission != null && writeExternalStoragePermission) {
+                            Log.d(TAG, "writeExternalStoragePermissionRequest: granted");
+                        } else {
+                            Log.d(TAG, "writeExternalStoragePermissionRequest: denied");
+                            permissionToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                        }
+
+                        if (permissionToRequest.size() > 0) {
+                            this.demandLocationPermission
+                                    .launch((String[])permissionToRequest.toArray(new String[0]));
                         }
                     }
             );

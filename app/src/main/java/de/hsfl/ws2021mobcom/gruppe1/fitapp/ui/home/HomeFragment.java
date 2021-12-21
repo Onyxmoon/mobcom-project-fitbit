@@ -1,16 +1,15 @@
 package de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.home;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.R;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.FragmentHomeBinding;
@@ -19,6 +18,7 @@ public class HomeFragment extends Fragment {
 
     private HomeViewModel homeViewModel;
     private FragmentHomeBinding binding;
+    private SharedPreferences sharedPreferences;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -26,16 +26,23 @@ public class HomeFragment extends Fragment {
                 new ViewModelProvider(this).get(HomeViewModel.class);
 
         binding = FragmentHomeBinding.inflate(inflater, container, false);
-        View root = binding.getRoot();
+        binding.setViewModel(homeViewModel);
 
-        final TextView textView = binding.textHome;
-        homeViewModel.getText().observe(getViewLifecycleOwner(), new Observer<String>() {
-            @Override
-            public void onChanged(@Nullable String s) {
-                textView.setText(s);
-            }
-        });
-        return root;
+        sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
+
+        initializeViewContent();
+
+        return binding.getRoot();
+    }
+
+    private void initializeViewContent() {
+        if(sharedPreferences.contains("preferences_profile_name")) {
+            homeViewModel.setGreetings(getString(R.string.home_greetingWithName,
+                    sharedPreferences.getString("preferences_profile_name", "")
+                            .split(" ")[0]));
+        } else {
+            homeViewModel.setGreetings(getString(R.string.home_greeting));
+        }
     }
 
     @Override

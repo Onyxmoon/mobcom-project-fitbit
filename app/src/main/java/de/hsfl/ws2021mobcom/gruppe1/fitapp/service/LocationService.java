@@ -50,21 +50,24 @@ public class LocationService extends Service implements LocationListener {
 
     @Override
     public void onLocationChanged(@NonNull Location location) {
-        if (!isLocationAlreadyFixed) {
-            for (OnLocationFixedListener onLocationFixedListener : this.listeners) {
-                onLocationFixedListener.onPositionFixed();
-            }
-            isLocationAlreadyFixed = true;
-        }
-
+        /*
         Log.d(TAG, "Latitude is " + location.getLatitude());
         Log.d(TAG, "Longitude is " + location.getLongitude());
         Log.d(TAG, "Altitude is " + location.getAltitude());
         Log.d(TAG, "Speed is " + location.getSpeed());
         Log.d(TAG, "Accuracy is " + location.getAccuracy());
         Log.d(TAG, "Bearing is " + location.getBearing());
+        */
 
+        Log.d(TAG, "onLocationChanged: Updated position: " + location);
         currentLocation = location;
+
+        if (!isLocationAlreadyFixed) {
+            for (OnLocationFixedListener onLocationFixedListener : this.listeners) {
+                onLocationFixedListener.onPositionFixed();
+            }
+            isLocationAlreadyFixed = true;
+        }
     }
 
     @Override
@@ -86,7 +89,7 @@ public class LocationService extends Service implements LocationListener {
 
         currentLocation = locationManager.getLastKnownLocation(locationProvider);
         locationManager.requestLocationUpdates(locationManager
-                        .getBestProvider(locationCriteria, true), 5000,
+                        .getBestProvider(locationCriteria, true), 500,
                 0, this);
 
         Log.d(TAG, "Service now refreshing location with updates");
@@ -114,12 +117,11 @@ public class LocationService extends Service implements LocationListener {
     }
 
     /**
-     * Class used for the client Binder.  Because we know this service always
-     * runs in the same process as its clients, we don't need to deal with IPC.
+     * Class used for the client Binder to bind a location service
      */
     public class LocationBinder extends Binder {
         public LocationService getService() {
-            // Return this instance of LocalService so clients can call public methods
+            // Return this instance of LocationService so clients can call public methods
             return LocationService.this;
         }
     }

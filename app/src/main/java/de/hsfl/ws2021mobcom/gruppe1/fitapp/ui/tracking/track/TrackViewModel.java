@@ -2,17 +2,26 @@ package de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.track;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
-public class TrackViewModel extends ViewModel {
-    private MutableLiveData<String> mText;
+import org.osmdroid.util.GeoPoint;
+
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingType;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.TrackingViewModel;
+
+public class TrackViewModel extends TrackingViewModel {
+
+    private MutableLiveData<String> speed;
 
     public TrackViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is track fragment");
+        super(TrackingType.TRACK);
+        speed = new MutableLiveData<>("0");
     }
 
-    public LiveData<String> getText() {
-        return mText;
+    public LiveData<String> getSpeed() {
+        return speed;
+    }
+
+    public void updateSpeed(String speed) {
+        this.speed.postValue(speed);
     }
 }

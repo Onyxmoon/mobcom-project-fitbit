@@ -15,20 +15,8 @@
     <string name="menu_tracking_cardio">Cardio</string>
     <string name="menu_tracking_track">Track</string>
     <string name="menu_settings">Settings</string>
-    <!-- Preference Titles -->
-    <string name="messages_header">Messages</string>
-    <string name="sync_header">Sync</string>
-
-    <!-- Messages Preferences -->
-    <string name="signature_title">Your signature</string>
-    <string name="reply_title">Default reply action</string>
 
     <!-- Sync Preferences -->
-    <string name="sync_title">Sync email periodically</string>
-    <string name="attachment_title">Download incoming attachments</string>
-    <string name="attachment_summary_on">Automatically download attachments for incoming emails
-    </string>
-    <string name="attachment_summary_off">Only download attachments when manually requested</string>
     <string name="preferences_profile_name">Name</string>
     <string name="menu_header_workoutTypes">Workout types</string>
     <string name="menu_header_miscellaneous">Miscellaneous</string>
@@ -48,4 +36,20 @@
     <string name="preferences_externalServices_navigate_heartrateSensor">Set up heart rate sensor</string>
     <string name="preferences_externalServices_navigate_googleFit">Set up Google Fit connection</string>
     <string name="menu_settings_heartrate">Heart rate sensor</string>
+
+    <string name="home_greetingWithName">Hello %1$s</string>
+    <string name="home_greeting">Hello!</string>
+    <string name="menu_tracking_resume">Resume tracking</string>
+    <string name="menu_tracking_finish">Finish tracking</string>
+    <string name="tracking_control_resume">Resume tracking</string>
+    <string name="tracking_control_start">Start</string>
+    <string name="tracking_speed_inactive" translatable="false">–</string>
+    <string name="tracking_centerPosition">Center map to position</string>
+    <string name="tile_calories_description">burned</string>
+    <string name="tile_heartrate_live_description">Heartrate</string>
+    <string name="tile_heartrate_average_description">Average</string>
+    <string name="tile_speed_description">Speed</string>
+    <string name="tile_speed_average_description">Average</string>
+    <string name="tile_distance_description">Distance</string>
+    <string name="tile_time_description">Time of day</string>
 </resources>

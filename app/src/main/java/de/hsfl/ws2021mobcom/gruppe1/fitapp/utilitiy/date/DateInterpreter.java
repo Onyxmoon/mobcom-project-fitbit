@@ -15,11 +15,12 @@ import java.util.Objects;
 
 public final class DateInterpreter {
 
-    private static DateInterpreter instance = new DateInterpreter();
-    private static DateFormat df;
+    private static final DateFormat df =
+            new SimpleDateFormat("EEE MMM dd kk:mm:ss z yyyy", Locale.ENGLISH);;
 
     private DateInterpreter() {
-         df = new SimpleDateFormat("EEE MMM dd kk:mm:ss z yyyy", Locale.ENGLISH);
+        // Library class no construction
+        throw new UnsupportedOperationException();
     }
 
     public static int dateStringToAge(String date) {
