@@ -5,6 +5,8 @@
     xmlns:bind="http://schemas.android.com/tools">
 
     <data>
+        <import
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingState"/>
         <variable
             name="viewModel"
             type="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.windsurf.WindsurfViewModel" />
@@ -21,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Tracking not started"
+            android:text='@{viewModel.trackingState == TrackingState.INITIAL ? "Tracking not started" : viewModel.trackingState == TrackingState.FINISHED ? "Tracking finished" : viewModel.trackingState == TrackingState.PAUSED ? "Tracking paused" : "Tracking active", default="Tracking not startet"}'
             android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -55,7 +57,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="24dp"
                     android:layout_weight="1"
-                    bind:tileValue='@{"00:00:00"}' />
+                    bind:tileValue='@{viewModel.trackingState == TrackingState.INITIAL || viewModel.trackingState == TrackingState.FINISHED ? "--:--:--" : viewModel.timeOfDay}' />
 
                 <include
                     layout="@layout/tile_duration"
@@ -63,7 +65,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="24dp"
                     android:layout_weight="1"
-                    bind:tileValue='@{"00:00:00"}' />
+                    bind:tileValue='@{viewModel.duration}' />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -101,7 +103,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginStart="24dp"
-                    bind:tileValue='@{50}' />
+                    bind:tileValue='@{viewModel.averageCourse}' />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -124,7 +126,7 @@
                 android:layout_height="match_parent"
                 android:layout_margin="16dp"
                 bind:tileUnit='@{"km"}'
-                bind:tileValue='@{"2.4"}' />
+                bind:tileValue='@{viewModel.distance}' />
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
@@ -146,7 +148,7 @@
                 android:layout_height="match_parent"
                 android:layout_margin="16dp"
                 bind:tileUnit='@{"km/h"}'
-                bind:tileValue='@{"11"}' />
+                bind:tileValue='@{viewModel.speed}' />
         </androidx.cardview.widget.CardView>
 
         <include

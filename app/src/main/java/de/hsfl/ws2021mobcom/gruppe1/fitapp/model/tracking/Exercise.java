@@ -37,4 +37,46 @@ public class Exercise extends ArrayList<TrackingDataPoint> {
             return 0;
         }
     }
+
+    /**
+     * Gets the total distance in meters
+     * @return distance in meters
+     */
+    public float getCurrentDistance() {
+        float distance = 0;
+        for (int i = 0; i < this.size() - 2; i++) {
+            distance += this.get(i).getLocation().distanceTo(this.get(i+1).getLocation());
+        }
+        return distance;
+    }
+
+    public float getAverageSpeed() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return stream()
+                    .map(current -> current.getLocation().getSpeed())
+                    .reduce(0f, Float::sum) / this.size();
+        } else {
+            float average = 0;
+            for (int i = 0; i < this.size(); i++) {
+                average += this.get(i).getLocation().getSpeed();
+            }
+            average /= this.size();
+            return average;
+        }
+    }
+
+    public float getAverageCourse() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return stream()
+                    .map(current -> current.getLocation().getBearing())
+                    .reduce(0f, Float::sum) / this.size();
+        } else {
+            float average = 0;
+            for (int i = 0; i < this.size(); i++) {
+                average += this.get(i).getLocation().getBearing();
+            }
+            average /= this.size();
+            return average;
+        }
+    }
 }

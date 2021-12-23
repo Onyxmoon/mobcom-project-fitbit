@@ -89,7 +89,7 @@ public class LocationService extends Service implements LocationListener {
 
         currentLocation = locationManager.getLastKnownLocation(locationProvider);
         locationManager.requestLocationUpdates(locationManager
-                        .getBestProvider(locationCriteria, true), 500,
+                        .getBestProvider(locationCriteria, true), 50,
                 0, this);
 
         Log.d(TAG, "Service now refreshing location with updates");

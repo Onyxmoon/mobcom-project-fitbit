@@ -26,6 +26,8 @@ public class ExerciseService extends Service {
 
     private final String TAG = "Exercise Service";
 
+    private boolean exerciseRunning = false;
+
     // Binder given to clients
     private final IBinder binder = new ExerciseBinder();
 
@@ -84,22 +86,26 @@ public class ExerciseService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        // Bind location service
-        Intent locationServiceIntent = new Intent(this, LocationService.class);
+        if (locationService == null) {
+            // Bind location service
+            Intent locationServiceIntent = new Intent(this, LocationService.class);
 
-        bindService(locationServiceIntent,
-                locationServiceConnection, Context.BIND_AUTO_CREATE);
+            bindService(locationServiceIntent,
+                    locationServiceConnection, Context.BIND_AUTO_CREATE);
 
-        scheduler = Executors.newSingleThreadScheduledExecutor();
+            scheduler = Executors.newSingleThreadScheduledExecutor();
 
-        exercise = new Exercise(trackingType);
+            exercise = new Exercise(trackingType);
+        }
 
         Log.d(TAG, "onCreate: Service created");
     }
 
     @Override
     public void onDestroy() {
+        Log.d(TAG, "onDestroy: Service terminated");
         scheduler.shutdown();
+        unbindService(locationServiceConnection);
         super.onDestroy();
     }
 
@@ -107,6 +113,7 @@ public class ExerciseService extends Service {
         if (serviceReadyToTrack) {
             repeatingTask = scheduler.scheduleAtFixedRate(this::loop, 0,
                     updateInterval, TimeUnit.MILLISECONDS);
+            exerciseRunning = true;
         } else {
             throw new IllegalStateException("Service is not ready.");
         }
@@ -124,12 +131,11 @@ public class ExerciseService extends Service {
         }
         exercise = new Exercise(trackingType);
         elapsedMillis = 0;
-
+        exerciseRunning = false;
     }
 
     private void loop() {
         try {
-            Log.d(TAG, "loop: ");
             Location currentLocation = locationService.getCurrentLocation();
             TrackingDataPoint trackingDataPoint;
             if (heartrateTrackingEnabled){
@@ -150,13 +156,21 @@ public class ExerciseService extends Service {
         exercise.add(dataPoint);
 
         // Notify exercise update listener
-        for (OnExerciseUpdatedListener listener : exerciseUpdatedListeners) {
-            listener.onExerciseUpdated(this.exercise);
+        for (OnExerciseUpdatedListener listener : ExerciseService.this.exerciseUpdatedListeners) {
+            try {
+                listener.onExerciseUpdated(this.exercise);
+            } catch (Exception e) {
+                Log.e(TAG, "addTrackingDataPoint: ", e);
+            }
         }
 
         // Notify on new tracking data point
-        for (OnNewTrackingPointListener listener : newTrackingPointListeners) {
-            listener.onNewTrackingPoint(dataPoint);
+        for (OnNewTrackingPointListener listener : ExerciseService.this.newTrackingPointListeners) {
+            try {
+                listener.onNewTrackingPoint(dataPoint);
+            } catch (Exception e) {
+                Log.e(TAG, "addTrackingDataPoint: ", e);
+            }
         }
     }
 
@@ -184,6 +198,14 @@ public class ExerciseService extends Service {
         return elapsedMillis;
     }
 
+    public boolean isExerciseRunning() {
+        return exerciseRunning;
+    }
+
+    public boolean isServiceReadyToTrack() {
+        return serviceReadyToTrack;
+    }
+
     public void addServiceReadyToTrackListener(OnReadyToTrackListener readyToTrackListener) {
         readyToTrackListeners.add(readyToTrackListener);
         if (serviceReadyToTrack) {
@@ -191,12 +213,24 @@ public class ExerciseService extends Service {
         }
     }
 
+    public void removeServiceReadyToTrackListener(OnReadyToTrackListener readyToTrackListener) {
+        readyToTrackListeners.remove(readyToTrackListener);
+    }
+
     public void addOnNewTrackingPointListener(OnNewTrackingPointListener newTrackingPointListener) {
         newTrackingPointListeners.add(newTrackingPointListener);
     }
 
+    public void removeOnNewTrackingPointListener(OnNewTrackingPointListener newTrackingPointListener) {
+        newTrackingPointListeners.remove(newTrackingPointListener);
+    }
+
     public void addOnExerciseUpdatedListener(OnExerciseUpdatedListener exerciseUpdatedListener) {
         exerciseUpdatedListeners.add(exerciseUpdatedListener);
+    }
+
+    public void removeOnExerciseUpdatedListener(OnExerciseUpdatedListener exerciseUpdatedListener) {
+        exerciseUpdatedListeners.remove(exerciseUpdatedListener);
     }
 
     /**

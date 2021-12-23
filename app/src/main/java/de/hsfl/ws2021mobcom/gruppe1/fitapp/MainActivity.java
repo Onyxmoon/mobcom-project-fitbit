@@ -1,6 +1,8 @@
 package de.hsfl.ws2021mobcom.gruppe1.fitapp;
 
 import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -15,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
@@ -30,6 +33,7 @@ import java.util.Objects;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.ActivityMainBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.NavHeaderMainBinding;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.service.ExerciseService;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.date.DateInterpreter;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.res.KeyValueArrayHelper;
 
@@ -40,8 +44,11 @@ public class MainActivity extends AppCompatActivity
     private ActivityMainBinding binding;
     private NavHeaderMainBinding navHeaderMainBinding;
     private SharedPreferences.OnSharedPreferenceChangeListener onSharedPreferenceChangeListener;
+    private NavController.OnDestinationChangedListener onDestinationChangedListener;
+    private Intent exerciseServiceIntent;
 
     private final String TAG = "MainActivity";
+    private boolean lockBack = false;
 
 
     @Override
@@ -69,6 +76,8 @@ public class MainActivity extends AppCompatActivity
                 .setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
+        onDestinationChangedListener = this::onDestinationChangedListener;
+        navController.addOnDestinationChangedListener(onDestinationChangedListener);
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
@@ -79,11 +88,28 @@ public class MainActivity extends AppCompatActivity
 
         // Check for permissions
         checkAndRequestPermissions();
+
+        // Prepare intent for service
+        exerciseServiceIntent = new Intent(this, ExerciseService.class);
     }
 
-    public void lockNavigation(boolean lock) {
+    private void onDestinationChangedListener(NavController navController, NavDestination navDestination, Bundle bundle) {
+        if (navDestination.getId() == R.id.nav_home
+                || navDestination.getId() == R.id.nav_settings
+                || navDestination.getId() == R.id.nav_settings_heartrate
+                || navDestination.getId() == R.id.nav_about) {
+            if (exerciseServiceIntent != null) {
+                stopService(exerciseServiceIntent);
+            }
+        } else {
+            startService(exerciseServiceIntent);
+        }
+    }
+
+    public void lockNavigation(boolean lockDrawer, boolean lockBack) {
         DrawerLayout drawer = binding.drawerLayout;
-        if (lock) {
+        this.lockBack = lockBack;
+        if (lockDrawer) {
             drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
             TransitionManager.beginDelayedTransition(binding.appBarMain.toolbar);
 
@@ -98,7 +124,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onBackPressed() {
         DrawerLayout drawer = binding.drawerLayout;
-        if (drawer.getDrawerLockMode(Gravity.LEFT) == DrawerLayout.LOCK_MODE_LOCKED_CLOSED) {
+        if (lockBack) {
             Snackbar.make(binding.appBarMain.contentMain.getRoot(),
                     getString(R.string.tracking_control_warning),
                     Snackbar.LENGTH_LONG).show();

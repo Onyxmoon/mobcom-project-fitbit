@@ -12,13 +12,20 @@ public abstract class TrackingViewModel extends ViewModel {
 
     private final MutableLiveData<TrackingState> trackingState;
     private final MutableLiveData<TrackingType> trackingType;
+    private MutableLiveData<String> speed;
 
-    private final Exercise excercise;
+    private Exercise excercise;
 
     public TrackingViewModel(TrackingType trackingType){
         this.trackingState = new MutableLiveData<>(TrackingState.INITIAL);
         this.trackingType = new MutableLiveData<>(trackingType);
         this.excercise = new Exercise(trackingType);
+        this.speed = new MutableLiveData<>("0");
+    }
+
+    public void resetValues() {
+        this.excercise = new Exercise(trackingType.getValue());
+        this.speed.setValue("0");
     }
 
 
@@ -34,7 +41,19 @@ public abstract class TrackingViewModel extends ViewModel {
         return trackingType;
     }
 
-    public Exercise getExcercise() {
+    public Exercise getExercise() {
         return excercise;
+    }
+
+    public void setExercise(Exercise exercise) {
+        this.excercise = exercise;
+    }
+
+    public LiveData<String> getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(int speed) {
+        this.speed.postValue(String.valueOf(speed));
     }
 }
