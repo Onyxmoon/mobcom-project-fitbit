@@ -90,10 +90,10 @@ public class TrackFragment extends Fragment implements ServiceConnection {
         binding.trackMap.setTileSource(TileSourceFactory.MAPNIK);
         // Default zoom and start point
         mapController = binding.trackMap.getController();
+        mapController.zoomTo(19.5);
         GeoPoint startPoint = new GeoPoint(54.784, 9.439);
         mapController.setCenter(startPoint);
         mapController.animateTo(startPoint);
-        mapController.zoomTo(19.5);
         // Map touch controller
         binding.trackMap.setMultiTouchControls(true);
         binding.trackMap.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);

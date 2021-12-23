@@ -116,13 +116,14 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
         binding.trackMap.getOverlays().add(trackOverlay);
         // Default zoom and start point
         mapController = binding.trackMap.getController();
+        mapController.zoomTo(19.5);
         GeoPoint startPoint = new GeoPoint(54.784, 9.439);
         if (trackingViewModel.getExercise().size() > 0) {
             startPoint = new GeoPoint(trackingViewModel.getExercise()
                     .get(trackingViewModel.getExercise().size() - 1).getLocation());
         }
         mapController.setCenter(startPoint);
-        mapController.zoomTo(19.5);
+        mapController.animateTo(startPoint);
     }
 
     private void onCenterClicked(View view) {
@@ -137,9 +138,9 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
                     switchTrackingState(TrackingState.PAUSED);
                     break;
                 case FINISHED:
-                    exerciseService.reset();
                     trackingViewModel.resetValues();
                     trackOverlay.setPoints(getGeoPointsList());
+                    binding.trackMap.invalidate();
                 case INITIAL:
                 case PAUSED:
                     Log.d(TAG, "onTrackingControlClicked: Switch state to active");
@@ -148,6 +149,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
             }
         } else if (view.getId() == R.id.fabFinish) {
             Log.d(TAG, "onTrackingControlClicked: Switch state to finished");
+            exerciseService.reset();
             switchTrackingState(TrackingState.FINISHED);
         }
     }
