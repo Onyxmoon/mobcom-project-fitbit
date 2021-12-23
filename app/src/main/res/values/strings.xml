@@ -15,12 +15,12 @@
     <string name="menu_tracking_cardio">Cardio</string>
     <string name="menu_tracking_track">Track</string>
     <string name="menu_settings">Settings</string>
-
-    <!-- Sync Preferences -->
-    <string name="preferences_profile_name">Name</string>
     <string name="menu_header_workoutTypes">Workout types</string>
     <string name="menu_header_miscellaneous">Miscellaneous</string>
     <string name="menu_about">About</string>
+
+    <!-- Sync Preferences -->
+    <string name="preferences_profile_name">Name</string>
     <string name="preferences_header_profile">Profile</string>
     <string name="preferences_profile_birthday">Birthday</string>
     <string name="preferences_profile_weight">Weight</string>
@@ -52,4 +52,8 @@
     <string name="tile_speed_average_description">Average</string>
     <string name="tile_distance_description">Distance</string>
     <string name="tile_time_description">Time of day</string>
+    <string name="tracking_control_warning">Tracking is still running. Finish tracking to proceed.</string>
+    <string name="tile_duration_description">Duration</string>
+    <string name="tile_course_average_description">Average course</string>
+    <string name="tile_course_description">Course</string>
 </resources>

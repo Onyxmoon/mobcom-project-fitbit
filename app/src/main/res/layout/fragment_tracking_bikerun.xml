@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:bind="http://schemas.android.com/tools">
 
     <data>
         <import
@@ -47,8 +48,7 @@
                 layout="@layout/tile_time"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="16dp"
-                app:tileValue='@{"00:00:00"}' />
+                android:layout_margin="16dp" />
         </androidx.cardview.widget.CardView>
 
 
@@ -71,9 +71,7 @@
                 layout="@layout/tile_calories"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="16dp"
-                app:tileUnit='@{"kcal"}'
-                app:tileValue='@{"25"}' />
+                android:layout_margin="16dp" />
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
@@ -102,17 +100,13 @@
                     android:layout_weight="1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="24dp"
-                    app:tileUnit='@{"bpm"}'
-                    app:tileValue='@{"68"}' />
+                    android:layout_marginEnd="24dp" />
                 <include
                     layout="@layout/tile_heartrate_average"
                     android:layout_weight="1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="24dp"
-                    app:tileUnit='@{"bpm"}'
-                    app:tileValue='@{"80"}' />
+                    android:layout_marginStart="24dp"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -152,18 +146,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_marginEnd="24dp"
-                        android:layout_weight="1"
-                        app:tileUnit='@{"km"}'
-                        app:tileValue='@{"2.4"}' />
+                        android:layout_weight="1" />
 
                     <include
                         layout="@layout/tile_speed_average"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_marginStart="24dp"
-                        android:layout_weight="1"
-                        app:tileUnit='@{"km/h"}'
-                        app:tileValue='@{"7"}' />
+                        android:layout_weight="1" />
                 </LinearLayout>
 
 

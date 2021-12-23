@@ -42,6 +42,7 @@ public class TrackingControl implements View.OnClickListener {
                         .setText(R.string.tracking_control_start);
                 controlBinding.fabMain
                         .setIconResource(R.drawable.ic_baseline_play_arrow_24);
+                controlBinding.fabMain.show();
                 controlBinding.fabMain.extend();
                 break;
             case ACTIVE:

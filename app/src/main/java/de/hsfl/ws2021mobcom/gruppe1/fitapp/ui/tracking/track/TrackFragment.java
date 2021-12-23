@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Objects;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.BuildConfig;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.MainActivity;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.R;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.FragmentTrackingTrackBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingDataPoint;
@@ -52,7 +53,6 @@ public class TrackFragment extends Fragment implements ServiceConnection {
     private TrackingControl trackingControl;
 
     // Services
-    private LocationService locationService;
     private ExerciseService exerciseService;
 
     // Scheduler
@@ -108,7 +108,7 @@ public class TrackFragment extends Fragment implements ServiceConnection {
         locationOverlay.enableFollowLocation();
         locationOverlay.setDrawAccuracyEnabled(true);
         binding.trackMap.getOverlays().add(locationOverlay);
-        // Polyline overlay (recover from viewmodel if necessary)
+        // Polyline overlay (recover from view model if necessary)
         trackOverlay = new Polyline(binding.trackMap);
         trackOverlay.setPoints(getGeoPointsList());
         binding.trackMap.getOverlays().add(trackOverlay);
@@ -142,6 +142,16 @@ public class TrackFragment extends Fragment implements ServiceConnection {
         super.onDestroyView();
         binding = null;
         requireActivity().unbindService(this);
+    }
+
+
+
+    private List<GeoPoint> getGeoPointsList() {
+        List<GeoPoint> geoPoints = new ArrayList<>();
+        for (TrackingDataPoint trackingDataPoint : trackViewModel.getExcercise()) {
+            geoPoints.add(new GeoPoint(trackingDataPoint.getLocation()));
+        }
+        return geoPoints;
     }
 
     private void onTrackingControlClicked(View view) {
@@ -188,28 +198,17 @@ public class TrackFragment extends Fragment implements ServiceConnection {
                 exerciseService.pause();
                 break;
             case FINISHED:
+                ((MainActivity) requireActivity()).lockNavigation(false);
                 trackViewModel.setTrackingState(TrackingState.FINISHED);
                 exerciseService.reset();
                 break;
             case ACTIVE:
+                ((MainActivity) requireActivity()).lockNavigation(true);
                 trackViewModel.setTrackingState(TrackingState.ACTIVE);
                 exerciseService.start();
                 break;
         }
         Log.d(TAG, "switchTrackingState: Switched to state: " + trackingState.name());
-    }
-
-    private void onExerciseServiceReady() {
-        binding.trackingControl.fabMain.setEnabled(true);
-        binding.fabCenter.setEnabled(true);
-    }
-
-    private List<GeoPoint> getGeoPointsList() {
-        List<GeoPoint> geoPoints = new ArrayList<>();
-        for (TrackingDataPoint trackingDataPoint : trackViewModel.getExcercise()) {
-            geoPoints.add(new GeoPoint(trackingDataPoint.getLocation()));
-        }
-        return geoPoints;
     }
 
     private void trackingLoop(TrackingDataPoint trackingDataPoint) {
@@ -219,6 +218,11 @@ public class TrackFragment extends Fragment implements ServiceConnection {
         int speedKMH = (int) (trackViewModel.getExcercise().getCurrentSpeed() * 3.6f);
         trackViewModel.updateSpeed(String.valueOf(speedKMH));
         trackOverlay.addPoint(new GeoPoint(trackingDataPoint.getLocation()));
+    }
+
+    private void onExerciseServiceReady() {
+        binding.trackingControl.fabMain.setEnabled(true);
+        binding.fabCenter.setEnabled(true);
     }
 
     @Override

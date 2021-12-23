@@ -6,7 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
+import android.view.Gravity;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.navigation.NavigationView;
@@ -14,9 +14,6 @@ import com.google.android.material.navigation.NavigationView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
-import androidx.core.app.ActivityOptionsCompat;
-import androidx.core.content.PermissionChecker;
-import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -26,8 +23,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
+import androidx.transition.TransitionManager;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.ActivityMainBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.NavHeaderMainBinding;
@@ -82,6 +81,31 @@ public class MainActivity extends AppCompatActivity
         checkAndRequestPermissions();
     }
 
+    public void lockNavigation(boolean lock) {
+        DrawerLayout drawer = binding.drawerLayout;
+        if (lock) {
+            drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+            TransitionManager.beginDelayedTransition(binding.appBarMain.toolbar);
+
+            Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+        } else {
+            drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+            TransitionManager.beginDelayedTransition(binding.appBarMain.toolbar);
+            Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        DrawerLayout drawer = binding.drawerLayout;
+        if (drawer.getDrawerLockMode(Gravity.LEFT) == DrawerLayout.LOCK_MODE_LOCKED_CLOSED) {
+            Snackbar.make(binding.appBarMain.contentMain.getRoot(),
+                    getString(R.string.tracking_control_warning),
+                    Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        super.onBackPressed();
+    }
 
     @Override
     public boolean onSupportNavigateUp() {
@@ -157,6 +181,7 @@ public class MainActivity extends AppCompatActivity
         this.demandLocationPermission
                 .launch((String[])permissionToRequest.toArray(new String[0]));
     }
+
 
     ActivityResultLauncher<String[]> demandLocationPermission =
             registerForActivityResult(new ActivityResultContracts
