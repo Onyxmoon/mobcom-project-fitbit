@@ -103,7 +103,7 @@ public class ExerciseService extends Service {
 
     @Override
     public void onDestroy() {
-        Log.d(TAG, "onDestroy: Service terminated");
+        Log.d(TAG, "onDestroy: Service has been terminated");
         scheduler.shutdown();
         unbindService(locationServiceConnection);
         super.onDestroy();

@@ -119,21 +119,21 @@
     <fragment
         android:id="@+id/nav_tracking_bikerun_track"
         android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.bikerun.track.BikeRunTrackFragment"
-        android:label="BikeRunTrackFragment" />
+        android:label="@string/menu_tracking_bikerun_track" />
     <fragment
         android:id="@+id/nav_tracking_bikerun_cardio"
         android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.bikerun.cardio.BikeRunCardioFragment"
-        android:label="BikeRunCardioFragment" />
+        android:label="@string/menu_tracking_bikerun_cardio" />
     <fragment
         android:id="@+id/nav_tracking_windsurf_track"
         android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.windsurf.track.WindsurfTrackFragment"
-        android:label="WindsurfTrackFragment" />
+        android:label="@string/menu_tracking_windsurf_track" />
     <fragment
         android:id="@+id/nav_tracking_sail_track"
         android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.sail.track.SailTrackFragment"
-        android:label="SailTrackFragment" />
+        android:label="@string/menu_tracking_sail_track" />
     <fragment
         android:id="@+id/nav_tracking_sup_track"
         android:name="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.sup.track.StandUpPaddlingTrackFragment"
-        android:label="StandUpPaddlingTrackFragment" />
+        android:label="@string/menu_tracking_sup_track" />
 </navigation>

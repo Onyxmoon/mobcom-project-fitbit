@@ -97,12 +97,10 @@ public class LocationService extends Service implements LocationListener {
 
     @Override
     public void onDestroy() {
-        super.onDestroy();
-
-        Log.d(TAG, "Service has been terminated");
-
+        Log.d(TAG, "onDestroy: Service has been terminated");
         // Disable location updates from manager
         locationManager.removeUpdates(this);
+        super.onDestroy();
     }
 
     public void addPositionFixedListener(OnLocationFixedListener locationFixedListener) {

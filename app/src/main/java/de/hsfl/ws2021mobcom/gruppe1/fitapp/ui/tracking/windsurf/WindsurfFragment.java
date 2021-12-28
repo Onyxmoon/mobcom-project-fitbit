@@ -68,7 +68,6 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
                 trackingControl.updateTrackingControlState(trackingState));
 
         // Bind exercise service
-
         Intent exerciseServiceIntent = new Intent(requireActivity(), ExerciseService.class);
         exerciseServiceIntent.putExtra("UPDATE_INTERVAL", UPDATE_INTERVAL);
         exerciseServiceIntent.putExtra("TRACKING_TYPE",

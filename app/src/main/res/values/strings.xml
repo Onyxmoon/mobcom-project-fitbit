@@ -56,4 +56,11 @@
     <string name="tile_duration_description">Duration</string>
     <string name="tile_course_average_description">Average course</string>
     <string name="tile_course_description">Course</string>
+    <string name="menu_tracking_sup_track">SUP: Track</string>
+    <string name="menu_tracking_windsurf_track">Windsurfing: Track</string>
+    <string name="menu_tracking_sail_track">Sailing: Track</string>
+    <string name="menu_tracking_bikerun_cardio">Bike Run: Cardio</string>
+    <string name="menu_tracking_bikerun_track">Bike Run: Track</string>
+    <string name="tile_location_longitude_description">Longitude</string>
+    <string name="tile_location_latitude_description">Latitude</string>
 </resources>
