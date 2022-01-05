@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
@@ -52,6 +53,7 @@ public class TrackFragment extends Fragment implements ServiceConnection {
 
     // Services
     private ExerciseService exerciseService;
+    SharedPreferences sp;
 
     // Scheduler
     private final int UPDATE_INTERVAL = 500;
@@ -128,6 +130,7 @@ public class TrackFragment extends Fragment implements ServiceConnection {
                 trackViewModel.getTrackingType().getValue());
 
         requireActivity().bindService(exerciseServiceIntent, this, Context.BIND_AUTO_CREATE);
+        sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         BottomSheetBehavior.from(binding.trackCard)
                 .setHideable(true);
@@ -137,9 +140,11 @@ public class TrackFragment extends Fragment implements ServiceConnection {
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
         binding = null;
+        exerciseService.removeOnNewTrackingPointListener(trackingLoop);
+        exerciseService.removeServiceReadyToTrackListener(readyToTrackListener);
         requireActivity().unbindService(this);
+        super.onDestroyView();
     }
 
 
@@ -164,6 +169,7 @@ public class TrackFragment extends Fragment implements ServiceConnection {
                     trackOverlay.setPoints(new ArrayList<GeoPoint>());
                     binding.trackMap.invalidate();
                 case INITIAL:
+                    if (exerciseService != null) exerciseService.reset();
                 case PAUSED:
                     Log.d(TAG, "onTrackingControlClicked: Switch state to active");
                     switchTrackingState(TrackingState.ACTIVE);
@@ -175,6 +181,7 @@ public class TrackFragment extends Fragment implements ServiceConnection {
             }
         } else if (view.getId() == R.id.fabFinish) {
             Log.d(TAG, "onTrackingControlClicked: Switch state to finished");
+            sp.edit().putInt("tracking_count", sp.getInt("tracking_count", 0) + 1).apply();
             switchTrackingState(TrackingState.FINISHED);
             BottomSheetBehavior.from(binding.trackCard)
                     .setHideable(true);
@@ -209,26 +216,32 @@ public class TrackFragment extends Fragment implements ServiceConnection {
         Log.d(TAG, "switchTrackingState: Switched to state: " + trackingState.name());
     }
 
-    private void trackingLoop(TrackingDataPoint trackingDataPoint) {
-        trackViewModel.getExercise().add(trackingDataPoint);
-        Log.d(TAG, "trackingLoop: Entries " + trackViewModel.getExercise().size());
-        Log.d(TAG, "trackingLoop: Current Speed: " + trackViewModel.getExercise().getCurrentSpeed() * 3.6f);
-        int speedKMH = (int) (trackViewModel.getExercise().getCurrentSpeed() * 3.6f);
-        trackViewModel.updateSpeed(String.valueOf(speedKMH));
-        trackOverlay.addPoint(new GeoPoint(trackingDataPoint.getLocation()));
-    }
+    ExerciseService.OnNewTrackingPointListener trackingLoop = new ExerciseService.OnNewTrackingPointListener() {
+        @Override
+        public void onNewTrackingPoint(TrackingDataPoint trackingDataPoint) {
+            trackViewModel.getExercise().add(trackingDataPoint);
+            Log.d(TAG, "trackingLoop: Entries " + trackViewModel.getExercise().size());
+            Log.d(TAG, "trackingLoop: Current Speed: " + trackViewModel.getExercise().getCurrentSpeed() * 3.6f);
+            int speedKMH = (int) (trackViewModel.getExercise().getCurrentSpeed() * 3.6f);
+            trackViewModel.updateSpeed(String.valueOf(speedKMH));
+            trackOverlay.addPoint(new GeoPoint(trackingDataPoint.getLocation()));
+        }
+    };
 
-    private void onExerciseServiceReady() {
-        binding.trackingControl.fabMain.setEnabled(true);
-        binding.fabCenter.setEnabled(true);
-    }
+    ExerciseService.OnReadyToTrackListener readyToTrackListener = new ExerciseService.OnReadyToTrackListener() {
+        @Override
+        public void onReadyToTrack() {
+            binding.trackingControl.fabMain.setEnabled(true);
+            binding.fabCenter.setEnabled(true);
+        }
+    };
 
     @Override
     public void onServiceConnected(ComponentName componentName, IBinder iBinder) {
         ExerciseService.ExerciseBinder binder = (ExerciseService.ExerciseBinder) iBinder;
         exerciseService = binder.getService();
-        exerciseService.addServiceReadyToTrackListener(this::onExerciseServiceReady);
-        exerciseService.addOnNewTrackingPointListener(this::trackingLoop);
+        exerciseService.addServiceReadyToTrackListener(readyToTrackListener);
+        exerciseService.addOnNewTrackingPointListener(trackingLoop);
     }
 
     @Override

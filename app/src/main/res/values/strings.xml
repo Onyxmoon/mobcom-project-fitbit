@@ -23,8 +23,8 @@
     <string name="preferences_profile_name">Name</string>
     <string name="preferences_header_profile">Profile</string>
     <string name="preferences_profile_birthday">Birthday</string>
-    <string name="preferences_profile_weight">Weight</string>
-    <string name="preferences_profile_height">Height</string>
+    <string name="preferences_profile_weight">Weight (in kg)</string>
+    <string name="preferences_profile_height">Height (in cm)</string>
     <string name="preferences_profile_gender">Gender</string>
     <string name="preferences_profile_fitnessLevel">Fitness level</string>
     <string name="preferences_communication_mail">Mail address</string>
@@ -34,7 +34,6 @@
     <string name="preferences_header_externalServices">External services</string>
     <string name="preferences_header_communication">Communication</string>
     <string name="preferences_externalServices_navigate_heartrateSensor">Set up heart rate sensor</string>
-    <string name="preferences_externalServices_navigate_googleFit">Set up Google Fit connection</string>
     <string name="menu_settings_heartrate">Heart rate sensor</string>
 
     <string name="home_greetingWithName">Hello %1$s</string>
@@ -63,4 +62,20 @@
     <string name="menu_tracking_bikerun_track">Bike Run: Track</string>
     <string name="tile_location_longitude_description">Longitude</string>
     <string name="tile_location_latitude_description">Latitude</string>
+    <string name="settings_heartrate_info">A heart rate sensor compatible with this app can be connected.</string>
+    <string name="settings_heartrate_switch_main">Capture heart rate</string>
+    <string name="settings_heartrate_switch_main_on">Tracking of heart rate data is activated. The connection is checked before tracking can be started.</string>
+    <string name="settings_heartrate_switch_main_off">The heart rate will not be tracked. Some functions (such as calorie burn) may not be available.</string>
+    <string name="settings_heartrate_source_header">Source of heart rate data</string>
+    <string name="settings_heartrate_source_button_bluetooth">Bluetooth</string>
+    <string name="settings_heartrate_source_button_simulated">Simulated</string>
+    <string name="settings_heartrate_connectionTest_header">Connection</string>
+    <string name="settings_heartrate_connectionTest_button">Connect to sensor</string>
+    <string name="tracking_status_initial">Tracking not started</string>
+    <string name="tracking_status_finished">Tracking finished</string>
+    <string name="tracking_status_paused">Tracking paused</string>
+    <string name="tracking_status_active">Tracking active</string>
+    <string name="home_recorded_activities">Recorded Activities</string>
+    <string name="home_stats_header">Stats</string>
+    <string name="home_performed_trackings">Performed trackings</string>
 </resources>

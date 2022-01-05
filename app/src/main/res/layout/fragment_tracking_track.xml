@@ -132,7 +132,8 @@
 
         <include
             android:id="@+id/tracking_control"
-            layout="@layout/overlay_tracking_control" />
+            layout="@layout/overlay_tracking_control"
+            android:elevation="32dp"/>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

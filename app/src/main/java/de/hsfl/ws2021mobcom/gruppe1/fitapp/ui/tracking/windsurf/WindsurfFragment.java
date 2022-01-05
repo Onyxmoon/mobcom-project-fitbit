@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.text.format.DateFormat;
@@ -21,9 +22,11 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.preference.PreferenceManager;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Objects;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.MainActivity;
@@ -31,6 +34,7 @@ import de.hsfl.ws2021mobcom.gruppe1.fitapp.R;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.FragmentTrackingWindsurfBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingDataPoint;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.service.ExerciseService;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.date.TimeFormater;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingControl;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingState;
 
@@ -40,6 +44,7 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
 
     // Services
     public ExerciseService exerciseService;
+    SharedPreferences sp;
 
     // View bindings
     private WindsurfViewModel windsurfViewModel;
@@ -74,6 +79,7 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
                 windsurfViewModel.getTrackingType().getValue());
 
         requireActivity().bindService(exerciseServiceIntent, this, Context.BIND_AUTO_CREATE);
+        sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         return binding.getRoot();
     }
@@ -85,11 +91,20 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
             binding.trackingControl.fabMain.setEnabled(true);
         }
 
-        if (windsurfViewModel.getTrackingState().getValue() == TrackingState.ACTIVE) {
+        if (windsurfViewModel.getTrackingState().getValue() == TrackingState.ACTIVE
+                || windsurfViewModel.getTrackingState().getValue() == TrackingState.PAUSED) {
             ((MainActivity) requireActivity()).lockNavigation(true, true);
         }
     }
 
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        exerciseService.removeOnNewTrackingPointListener(trackingLoop);
+        exerciseService.removeServiceReadyToTrackListener(readyToTrackListener);
+        requireActivity().unbindService(this);
+        super.onDestroyView();
+    }
 
     private final ExerciseService.OnNewTrackingPointListener trackingLoop =
             new ExerciseService.OnNewTrackingPointListener() {
@@ -97,11 +112,10 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
         public void onNewTrackingPoint(TrackingDataPoint trackingDataPoint) {
             windsurfViewModel.getExercise().add(trackingDataPoint);
 
-            Log.d(TAG, "trackingLoop: Entries " + windsurfViewModel.getExercise().size());
             windsurfViewModel.setTimeOfDay(SimpleDateFormat
-                    .getTimeInstance(SimpleDateFormat.MEDIUM).format(new Date()));
-            windsurfViewModel.setDuration(DateFormat
-                    .format("HH:mm:ss", trackingDataPoint.getElapsedTime()).toString());
+                    .getTimeInstance(SimpleDateFormat.MEDIUM, Locale.GERMAN).format(new Date()));
+            windsurfViewModel.setDuration(
+                    TimeFormater.EpochMilliToMilitaryTime(trackingDataPoint.getElapsedTime()));
             windsurfViewModel.setCourse((int) trackingDataPoint.getLocation().getBearing());
             windsurfViewModel
                     .setAverageCourse((int) windsurfViewModel.getExercise().getAverageCourse());
@@ -110,6 +124,8 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
                             .getCurrentDistance() / 1000);
             windsurfViewModel
                     .setSpeed((int) (trackingDataPoint.getLocation().getSpeed() * 3.6f));
+
+            Log.d(TAG, "trackingLoop: Entries " + windsurfViewModel.getExercise().size());
         }
     };
 
@@ -139,6 +155,7 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
             }
         } else if (view.getId() == R.id.fabFinish) {
             Log.d(TAG, "onTrackingControlClicked: Switch state to finished");
+            sp.edit().putInt("tracking_count", sp.getInt("tracking_count", 0) + 1).apply();
             switchTrackingState(TrackingState.FINISHED);
         }
     }
@@ -162,15 +179,6 @@ public class WindsurfFragment extends Fragment implements ServiceConnection {
                 break;
         }
         Log.d(TAG, "switchTrackingState: Switched to state: " + trackingState.name());
-    }
-
-    @Override
-    public void onDestroyView() {
-        binding = null;
-        exerciseService.removeOnNewTrackingPointListener(trackingLoop);
-        exerciseService.removeServiceReadyToTrackListener(readyToTrackListener);
-        requireActivity().unbindService(this);
-        super.onDestroyView();
     }
 
     @Override

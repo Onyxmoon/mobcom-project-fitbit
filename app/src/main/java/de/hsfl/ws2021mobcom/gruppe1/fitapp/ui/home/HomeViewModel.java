@@ -6,27 +6,29 @@ import androidx.lifecycle.ViewModel;
 
 public class HomeViewModel extends ViewModel {
 
-    private MutableLiveData<String> mGreetings;
+    private final MutableLiveData<String> greetings;
 
-    private MutableLiveData<String> mText;
+    private final MutableLiveData<String> exerciseCount;
 
 
     public HomeViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is home fragment");
-
-        mGreetings = new MutableLiveData<>();
-    }
-
-    public LiveData<String> getText() {
-        return mText;
+        greetings = new MutableLiveData<>("Hello!");
+        exerciseCount = new MutableLiveData<>("0");
     }
 
     public LiveData<String> getGreetings() {
-        return mGreetings;
+        return greetings;
+    }
+
+    public LiveData<String> getExerciseCount() {
+        return exerciseCount;
     }
 
     public void setGreetings(String greetings) {
-        mGreetings.setValue(greetings);
+        this.greetings.postValue(greetings);
+    }
+
+    public void setExerciseCount(String exerciseCount) {
+        this.exerciseCount.postValue(exerciseCount);
     }
 }

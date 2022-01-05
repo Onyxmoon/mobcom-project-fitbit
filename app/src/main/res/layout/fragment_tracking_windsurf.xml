@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text='@{viewModel.trackingState == TrackingState.INITIAL ? "Tracking not started" : viewModel.trackingState == TrackingState.FINISHED ? "Tracking finished" : viewModel.trackingState == TrackingState.PAUSED ? "Tracking paused" : "Tracking active", default="Tracking not startet"}'
+            android:text='@{viewModel.trackingState == TrackingState.INITIAL ? @string/tracking_status_initial : viewModel.trackingState == TrackingState.FINISHED ? @string/tracking_status_finished : viewModel.trackingState == TrackingState.PAUSED ? @string/tracking_status_paused : @string/tracking_status_active, default=@string/tracking_status_initial}'
             android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -153,7 +153,8 @@
 
         <include
             android:id="@+id/tracking_control"
-            layout="@layout/overlay_tracking_control"/>
+            layout="@layout/overlay_tracking_control"
+            android:elevation="32dp"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

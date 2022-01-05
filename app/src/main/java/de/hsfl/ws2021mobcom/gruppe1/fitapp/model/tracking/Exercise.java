@@ -2,6 +2,9 @@ package de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking;
 
 import android.os.Build;
 
+import com.google.common.primitives.Doubles;
+import com.google.common.primitives.Floats;
+
 import java.util.ArrayList;
 import java.util.stream.Stream;
 
@@ -77,6 +80,42 @@ public class Exercise extends ArrayList<TrackingDataPoint> {
             }
             average /= this.size();
             return average;
+        }
+    }
+
+    public int getAverageBPM() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            return stream()
+                    .map(TrackingDataPoint::getBpm)
+                    .reduce(0, Integer::sum) / this.size();
+        } else {
+            int average = 0;
+            for (int i = 0; i < this.size(); i++) {
+                average += this.get(i).getBpm();
+            }
+            average /= this.size();
+            return average;
+        }
+    }
+
+    public float[] getFloatDataSetBPM() {
+        if (size() <= 200) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                return Floats.toArray(Doubles.
+                        asList(this.stream().mapToDouble(TrackingDataPoint::getBpm).toArray()));
+            } else {
+                float[] floatArray = new float[this.size()];
+                for (int i = 0 ; i < this.size(); i++) {
+                    floatArray[i] = (float) this.get(i).getBpm();
+                }
+                return floatArray;
+            }
+        } else {
+            float[] floatArray = new float[200];
+            for (int i = this.size() - 200 ; i < this.size(); i++) {
+                floatArray[i - this.size() + 200] = (float) this.get(i).getBpm();
+            }
+            return floatArray;
         }
     }
 }

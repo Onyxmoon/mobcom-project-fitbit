@@ -66,12 +66,6 @@
             app:fragment="">
         </Preference>
 
-        <Preference
-            app:key="preferences_externalServices_navigate_googleFit"
-            app:title="@string/preferences_externalServices_navigate_googleFit"
-            app:fragment="@string/menu_settings_heartrate">
-        </Preference>
-
     </PreferenceCategory>
 
 </PreferenceScreen>

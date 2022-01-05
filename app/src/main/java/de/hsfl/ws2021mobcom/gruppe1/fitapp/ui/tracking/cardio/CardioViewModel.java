@@ -4,15 +4,13 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-public class CardioViewModel extends ViewModel {
-    private MutableLiveData<String> mText;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingType;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.TrackingViewModel;
+
+public class CardioViewModel extends TrackingViewModel {
 
     public CardioViewModel() {
-        mText = new MutableLiveData<>();
-        mText.setValue("This is cardio fragment");
+        super(TrackingType.CARDIO);
     }
 
-    public LiveData<String> getText() {
-        return mText;
-    }
 }

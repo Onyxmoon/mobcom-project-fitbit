@@ -1,5 +1,6 @@
 package de.hsfl.ws2021mobcom.gruppe1.fitapp.service;
 
+import android.app.Activity;
 import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
@@ -11,13 +12,18 @@ import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.Observer;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+import de.hsfl.tjwa.blheartrateconnection.HeartSensorController;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.settings.HeartRateSensorMode;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.Exercise;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingDataPoint;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingType;
@@ -53,6 +59,11 @@ public class ExerciseService extends Service {
     TrackingType trackingType = TrackingType.UNKNOWN;
     boolean heartrateTrackingEnabled = false;
 
+    // Heart sensor
+    HeartSensorController heartSensorController;
+    HeartRateSensorMode heartRateSensorMode;
+    Activity heartSensorContext;
+
     // Data
     Exercise exercise;
 
@@ -70,6 +81,11 @@ public class ExerciseService extends Service {
         return this.binder;
     }
 
+    @Override
+    public boolean onUnbind(Intent intent) {
+        return super.onUnbind(intent);
+    }
+
     public void applyConfiguration(Intent intent) {
         if (intent.hasExtra("TRACKING_TYPE")
                 && intent.getSerializableExtra("TRACKING_TYPE") instanceof TrackingType) {
@@ -79,8 +95,6 @@ public class ExerciseService extends Service {
         }
 
         this.updateInterval = intent.getIntExtra("UPDATE_INTERVAL", 500);
-
-        // TODO: SharedPreferences nach Heartratesensor abfragen
     }
 
     @Override
@@ -104,6 +118,9 @@ public class ExerciseService extends Service {
     @Override
     public void onDestroy() {
         Log.d(TAG, "onDestroy: Service has been terminated");
+        if (heartrateTrackingEnabled) {
+            heartSensorController.stopAll();
+        }
         scheduler.shutdown();
         unbindService(locationServiceConnection);
         super.onDestroy();
@@ -120,13 +137,13 @@ public class ExerciseService extends Service {
     }
 
     public void pause() {
-        if (!repeatingTask.isCancelled()) {
+        if (repeatingTask != null && !repeatingTask.isCancelled()) {
             repeatingTask.cancel(true);
         }
     }
 
     public void reset() {
-        if (!repeatingTask.isCancelled()) {
+        if (repeatingTask != null && !repeatingTask.isCancelled()) {
             repeatingTask.cancel(true);
         }
         exercise = new Exercise(trackingType);
@@ -139,12 +156,13 @@ public class ExerciseService extends Service {
             Location currentLocation = locationService.getCurrentLocation();
             TrackingDataPoint trackingDataPoint;
             if (heartrateTrackingEnabled){
-                trackingDataPoint = new TrackingDataPoint(elapsedMillis, currentLocation, 0);
-                // TODO: Hearrate
+                trackingDataPoint =
+                        new TrackingDataPoint(elapsedMillis, currentLocation,
+                                Objects.requireNonNull(heartSensorController.getHeartRate()
+                                        .getValue()));
             } else {
                 trackingDataPoint = new TrackingDataPoint(elapsedMillis, currentLocation);
             }
-
             addTrackingDataPoint(trackingDataPoint);
             elapsedMillis += updateInterval;
         } catch (Exception e) {
@@ -177,7 +195,18 @@ public class ExerciseService extends Service {
     private void checkAndNotifyServiceReady() {
         if (locationService != null) {
             if (heartrateTrackingEnabled) {
-                // TODO: HeartTracking
+                if (heartRateSensorMode == HeartRateSensorMode.SIMULATED) {
+                    serviceReadyToTrack = true;
+                    heartSensorController.startSimulation(500);
+                } else {
+                    if (Objects.requireNonNull(heartSensorController.isConnected().getValue())) {
+                        serviceReadyToTrack = true;
+                    } else {
+                        heartSensorController.startBluetooth(true);
+                        heartSensorController.isConnected()
+                                .observeForever(bluetoothHeartRateConnectedCallback);
+                    }
+                }
             } else {
                 serviceReadyToTrack = true;
             }
@@ -190,12 +219,32 @@ public class ExerciseService extends Service {
         }
     }
 
-    public Exercise getExercise() {
-        return exercise;
+    Observer<Boolean> bluetoothHeartRateConnectedCallback = new Observer<Boolean>() {
+        @Override
+        public void onChanged(Boolean isConnected) {
+            if (isConnected) {
+                checkAndNotifyServiceReady();
+            }
+        }
+    };
+
+    public void trackHeartbeat(boolean track, HeartRateSensorMode mode, Activity activity){
+        if (track) {
+            heartSensorController = new HeartSensorController(activity);
+            heartrateTrackingEnabled = true;
+            heartRateSensorMode = mode;
+            heartSensorContext = activity;
+            if (mode == HeartRateSensorMode.SIMULATED) {
+                checkAndNotifyServiceReady();
+            }
+        } else {
+            heartSensorController = null;
+            heartrateTrackingEnabled = false;
+        }
     }
 
-    public long getElapsedMillis() {
-        return elapsedMillis;
+    public Exercise getExercise() {
+        return exercise;
     }
 
     public boolean isExerciseRunning() {

@@ -12,6 +12,11 @@ public abstract class TrackingViewModel extends ViewModel {
 
     private final MutableLiveData<TrackingState> trackingState;
     private final MutableLiveData<TrackingType> trackingType;
+    private final MutableLiveData<String> timeOfDay;
+    private final MutableLiveData<String> duration;
+    private final MutableLiveData<Integer> calories;
+    private final MutableLiveData<Integer> heartRate;
+    private final MutableLiveData<Integer> heartRateAverage;
     private MutableLiveData<String> speed;
 
     private Exercise exercise;
@@ -20,6 +25,11 @@ public abstract class TrackingViewModel extends ViewModel {
         this.trackingState = new MutableLiveData<>(TrackingState.INITIAL);
         this.trackingType = new MutableLiveData<>(trackingType);
         this.exercise = new Exercise(trackingType);
+        timeOfDay = new MutableLiveData<>("--:--:--");
+        duration = new MutableLiveData<>("00:00:00");
+        calories = new MutableLiveData<>(0);
+        heartRate = new MutableLiveData<>(0);
+        heartRateAverage = new MutableLiveData<>(0);
         this.speed = new MutableLiveData<>("0");
     }
 
@@ -49,8 +59,48 @@ public abstract class TrackingViewModel extends ViewModel {
         this.exercise = exercise;
     }
 
+    public LiveData<String> getTimeOfDay() {
+        return timeOfDay;
+    }
+
+    public LiveData<String> getDuration() {
+        return duration;
+    }
+
+    public LiveData<Integer> getCalories() {
+        return calories;
+    }
+
+    public LiveData<Integer> getHeartRate() {
+        return heartRate;
+    }
+
+    public LiveData<Integer> getHeartRateAverage() {
+        return heartRateAverage;
+    }
+
     public LiveData<String> getSpeed() {
         return speed;
+    }
+
+    public void setTimeOfDay(String time) {
+        this.timeOfDay.postValue(time);
+    }
+
+    public void setDuration(String duration) {
+        this.duration.postValue(duration);
+    }
+
+    public void setCalories(int calories) {
+        this.calories.postValue(calories);
+    }
+
+    public void setHeartRate(int heartRate) {
+        this.heartRate.postValue(heartRate);
+    }
+
+    public void setHeartRateAverage(int heartRateAverage) {
+        this.heartRateAverage.postValue(heartRateAverage);
     }
 
     public void setSpeed(int speed) {

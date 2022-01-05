@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
@@ -22,6 +23,8 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.CustomZoomButtonsController;
 import org.osmdroid.views.overlay.Polyline;
+import org.osmdroid.views.overlay.compass.CompassOverlay;
+import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
@@ -50,6 +53,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
 
     // Services
     public ExerciseService exerciseService;
+    SharedPreferences sp;
 
     // Scheduler
     private final int UPDATE_INTERVAL = 500;
@@ -83,6 +87,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
         // Bind exercise service
         Intent exerciseServiceIntent = new Intent(requireActivity(), ExerciseService.class);
         requireActivity().bindService(exerciseServiceIntent, this, Context.BIND_AUTO_CREATE);
+        sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         prepareMap();
 
@@ -100,8 +105,10 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
         binding.trackMap.setTileSource(TileSourceFactory.MAPNIK);
         // Map touch controller
         binding.trackMap.setMultiTouchControls(true);
-        binding.trackMap.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);
-        // Location overlay
+        binding.trackMap.getZoomController()
+                .setVisibility(CustomZoomButtonsController.Visibility.NEVER);
+
+        // Add a location overlay
         GpsMyLocationProvider gpsLocationProvider = new GpsMyLocationProvider(requireContext());
         gpsLocationProvider.setLocationUpdateMinTime(UPDATE_INTERVAL);
         gpsLocationProvider.setLocationUpdateMinDistance(0.1f);
@@ -110,10 +117,12 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
         locationOverlay.enableFollowLocation();
         locationOverlay.setDrawAccuracyEnabled(true);
         binding.trackMap.getOverlays().add(locationOverlay);
-        // Polyline overlay (recover from view model if necessary)
+
+        // Add a Polyline overlay (recover from view model if necessary)
         trackOverlay = new Polyline(binding.trackMap);
         trackOverlay.setPoints(getGeoPointsList());
         binding.trackMap.getOverlays().add(trackOverlay);
+
         // Default zoom and start point
         mapController = binding.trackMap.getController();
         mapController.zoomTo(19.5);
@@ -124,6 +133,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
         }
         mapController.setCenter(startPoint);
         mapController.animateTo(startPoint);
+        mapController.stopAnimation(true);
     }
 
     private void onCenterClicked(View view) {
@@ -142,6 +152,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
                     trackOverlay.setPoints(getGeoPointsList());
                     binding.trackMap.invalidate();
                 case INITIAL:
+                    if (exerciseService != null) exerciseService.reset();
                 case PAUSED:
                     Log.d(TAG, "onTrackingControlClicked: Switch state to active");
                     switchTrackingState(TrackingState.ACTIVE);
@@ -149,7 +160,7 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
             }
         } else if (view.getId() == R.id.fabFinish) {
             Log.d(TAG, "onTrackingControlClicked: Switch state to finished");
-            exerciseService.reset();
+            sp.edit().putInt("tracking_count", sp.getInt("tracking_count", 0) + 1).apply();
             switchTrackingState(TrackingState.FINISHED);
         }
     }
@@ -206,7 +217,8 @@ public abstract class SubTrackFragment extends Fragment implements ServiceConnec
             binding.trackingControl.fabMain.setEnabled(true);
         }
 
-        if (trackingViewModel.getTrackingState().getValue() == TrackingState.ACTIVE) {
+        if (trackingViewModel.getTrackingState().getValue() == TrackingState.ACTIVE ||
+        trackingViewModel.getTrackingState().getValue() == TrackingState.PAUSED) {
             ((MainActivity) requireActivity()).lockNavigation(false, false);
         }
     }

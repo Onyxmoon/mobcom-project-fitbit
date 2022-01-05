@@ -31,6 +31,7 @@ import androidx.transition.TransitionManager;
 import java.util.ArrayList;
 import java.util.Objects;
 
+import de.hsfl.tjwa.blheartrateconnection.HeartSensorController;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.ActivityMainBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.NavHeaderMainBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.service.ExerciseService;
@@ -46,6 +47,7 @@ public class MainActivity extends AppCompatActivity
     private SharedPreferences.OnSharedPreferenceChangeListener onSharedPreferenceChangeListener;
     private NavController.OnDestinationChangedListener onDestinationChangedListener;
     private Intent exerciseServiceIntent;
+    private HeartSensorController heartSensorController;
 
     private final String TAG = "MainActivity";
     private boolean lockBack = false;
@@ -91,6 +93,8 @@ public class MainActivity extends AppCompatActivity
 
         // Prepare intent for service
         exerciseServiceIntent = new Intent(this, ExerciseService.class);
+
+        heartSensorController = new HeartSensorController(this);
     }
 
     private void onDestinationChangedListener(NavController navController, NavDestination navDestination, Bundle bundle) {
@@ -186,26 +190,19 @@ public class MainActivity extends AppCompatActivity
 
     private void checkAndRequestPermissions() {
         ArrayList<String> permissionToRequest = new ArrayList<>();
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION)
-                == PackageManager.PERMISSION_DENIED
-                || ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_COARSE_LOCATION)
-                == PackageManager.PERMISSION_DENIED) {
+        permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        permissionToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        permissionToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        permissionToRequest.add(Manifest.permission.BLUETOOTH);
+        permissionToRequest.add(Manifest.permission.BLUETOOTH_ADMIN);
 
-            permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
-            permissionToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-        }
-
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                == PackageManager.PERMISSION_DENIED) {
-
-            permissionToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            permissionToRequest.add(Manifest.permission.BLUETOOTH_SCAN);
+            permissionToRequest.add(Manifest.permission.BLUETOOTH_CONNECT);
         }
 
         this.demandLocationPermission
-                .launch((String[])permissionToRequest.toArray(new String[0]));
+                .launch((String[]) permissionToRequest.toArray(new String[0]));
     }
 
 
@@ -220,6 +217,7 @@ public class MainActivity extends AppCompatActivity
                             fineLocationGranted = result.get(
                                     Manifest.permission.ACCESS_FINE_LOCATION);
                         }
+
                         Boolean coarseLocationGranted = null;
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                             coarseLocationGranted = result.getOrDefault(
@@ -228,6 +226,7 @@ public class MainActivity extends AppCompatActivity
                             coarseLocationGranted = result.get(
                                     Manifest.permission.ACCESS_COARSE_LOCATION);
                         }
+
                         Boolean writeExternalStoragePermission = null;
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                             writeExternalStoragePermission = result.getOrDefault(
@@ -236,33 +235,71 @@ public class MainActivity extends AppCompatActivity
                             writeExternalStoragePermission = result.get(
                                     Manifest.permission.WRITE_EXTERNAL_STORAGE);
                         }
-                        ArrayList<String> permissionToRequest = new ArrayList<>();
-                        if (fineLocationGranted != null && fineLocationGranted) {
-                            // Precise location access granted.
-                            Log.d(TAG, "locationPermissionRequest: granted");
-                        } else if (coarseLocationGranted != null && coarseLocationGranted) {
-                            // Only approximate location access granted.
-                            Log.d(TAG, "locationPermissionRequest: just coarse");
-                            permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
+
+                        Boolean bluetoothPermission = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            bluetoothPermission = result.getOrDefault(
+                                    Manifest.permission.BLUETOOTH, false);
                         } else {
-                            // No location access granted.
-                            Log.d(TAG, "locationPermissionRequest: denied");
+                            bluetoothPermission = result.get(
+                                    Manifest.permission.BLUETOOTH);
+                        }
+
+                        Boolean bluetoothAdminPermission = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            bluetoothAdminPermission = result.getOrDefault(
+                                    Manifest.permission.BLUETOOTH_ADMIN, false);
+                        } else {
+                            bluetoothAdminPermission = result.get(
+                                    Manifest.permission.BLUETOOTH_ADMIN);
+                        }
+
+                        Boolean bluetoothScanPermission = null;
+                        Boolean bluetoothConnectPermission = null;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            bluetoothScanPermission = result.getOrDefault(
+                                    Manifest.permission.BLUETOOTH_SCAN, false);
+
+                            bluetoothConnectPermission = result.getOrDefault(
+                                    Manifest.permission.BLUETOOTH_CONNECT, false);
+                        }
+
+                        ArrayList<String> permissionToRequest = new ArrayList<>();
+
+                        if (
+                            !fineLocationGranted
+                            || !coarseLocationGranted
+                            || !writeExternalStoragePermission
+                            || !bluetoothPermission
+                            || !bluetoothAdminPermission
+                            || (
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                                && (!bluetoothScanPermission || !bluetoothConnectPermission)
+                            )
+                        ) {
                             permissionToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
                             permissionToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-
-                        }
-
-                        if (writeExternalStoragePermission != null && writeExternalStoragePermission) {
-                            Log.d(TAG, "writeExternalStoragePermissionRequest: granted");
-                        } else {
-                            Log.d(TAG, "writeExternalStoragePermissionRequest: denied");
                             permissionToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+                            permissionToRequest.add(Manifest.permission.BLUETOOTH);
+                            permissionToRequest.add(Manifest.permission.BLUETOOTH_ADMIN);
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                permissionToRequest.add(Manifest.permission.BLUETOOTH_SCAN);
+                                permissionToRequest.add(Manifest.permission.BLUETOOTH_CONNECT);
+                            }
                         }
 
-                        if (permissionToRequest.size() > 0) {
+                        if (!permissionToRequest.isEmpty()) {
+                            Log.d(TAG, "PERMISSIONS MISSING: " + permissionToRequest);
                             this.demandLocationPermission
-                                    .launch((String[])permissionToRequest.toArray(new String[0]));
+                                    .launch((String[]) permissionToRequest.toArray(new String[0]));
+                        } else {
+                            Log.d(TAG, "PERMISSIONS GRANTED");
                         }
                     }
             );
+
+    public HeartSensorController getHeartSensorController() {
+        return heartSensorController;
+    }
 }

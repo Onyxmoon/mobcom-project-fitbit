@@ -1,22 +1,183 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.tracking.cardio.CardioFragment">
+    xmlns:bind="http://schemas.android.com/tools">
 
-    <TextView
-        android:id="@+id/text_gallery"
+    <data>
+        <import
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingState" />
+        <variable
+            name="viewModel"
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.cardio.CardioViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:textAlignment="center"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_height="match_parent">
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/bikerun_constraintLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="600dp"
+                tools:context=".ui.tracking.cardio.CardioFragment">
+
+                <TextView
+                    android:id="@+id/textView_trackingState"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text='@{viewModel.trackingState == TrackingState.INITIAL ? @string/tracking_status_initial : viewModel.trackingState == TrackingState.FINISHED ? @string/tracking_status_finished : viewModel.trackingState == TrackingState.PAUSED ? @string/tracking_status_paused : @string/tracking_status_active, default=@string/tracking_status_initial}'
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cardTime"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="32dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="@dimen/tile_elevation"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@+id/textView_trackingState">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:divider="@drawable/tile_divider_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp"
+                        android:showDividers="middle">
+
+                        <include
+                            layout="@layout/tile_time"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="24dp"
+                            android:layout_weight="1"
+                            bind:tileValue='@{viewModel.trackingState == TrackingState.INITIAL || viewModel.trackingState == TrackingState.FINISHED ? "--:--:--" : viewModel.timeOfDay}' />
+
+                        <include
+                            layout="@layout/tile_duration"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="24dp"
+                            android:layout_weight="1"
+                            bind:tileValue='@{viewModel.duration}' />
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cardHeartrate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="@dimen/tile_elevation"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/cardTime">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:divider="@drawable/tile_divider_horizontal"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:showDividers="middle">
+
+                        <de.hsfl.ws2021mobcom.gruppe1.fitapp.view.graph.GraphView
+                            android:id="@+id/cardioGram"
+                            android:layout_width="match_parent"
+                            android:layout_height="150dp"
+                            android:layout_marginBottom="16dp"
+                            app:graphType="line"
+                            app:showAxes="false"
+                            app:showPointer="true"
+                            app:axesColor="?attr/colorControlNormal"
+                            app:lineColor="?attr/colorPrimary"
+                            app:pointerColor="?attr/colorSecondary"
+                             />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:baselineAligned="false"
+                            android:divider="@drawable/tile_divider_vertical"
+                            android:orientation="horizontal"
+                            android:showDividers="middle">
+
+                            <include
+                                layout="@layout/tile_heartrate_live"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="24dp"
+                                android:layout_weight="1"
+                                bind:tileUnit='@{"bpm"}'
+                                bind:tileValue="@{viewModel.heartRate}" />
+
+                            <include
+                                layout="@layout/tile_heartrate_average"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layout_marginStart="24dp"
+                                android:layout_weight="1"
+                                bind:tileUnit='@{"bpm"}'
+                                bind:tileValue="@{viewModel.heartRateAverage}" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/cardCalories"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="@dimen/tile_elevation"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/cardHeartrate">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="false"
+                        android:divider="@drawable/tile_divider_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp"
+                        android:showDividers="middle">
+
+                        <include
+                            layout="@layout/tile_calories"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="24dp"
+                            android:layout_weight="1"
+                            bind:tileUnit='@{"kcal"}'
+                            bind:tileValue="@{viewModel.calories}"/>
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.core.widget.NestedScrollView>
+        <include
+            android:id="@+id/tracking_control"
+            layout="@layout/overlay_tracking_control"
+            android:elevation="32dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

@@ -1,22 +1,185 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.settings.heartrate.HeartrateFragment">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <TextView
-        android:id="@+id/text_gallery"
+    <data>
+        <variable
+            name="viewModel"
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.settings.heartrate.HeartrateViewModel" />
+        <import
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.model.settings.HeartRateSensorMode"/>
+    </data>
+
+    <ScrollView
+        android:id="@+id/settings_heartrate_scrollview"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:textAlignment="center"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_height="match_parent">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="600dp"
+            tools:context=".ui.settings.heartrate.HeartrateFragment">
+
+            <ImageView
+                android:id="@+id/imageView_decoration"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:src="@drawable/decoration_heartrate"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:adjustViewBounds="true"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="8dp"
+                android:paddingTop="20dp"
+                tools:ignore="ContentDescription" />
+
+            <View
+                android:id="@+id/view"
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:background="?android:attr/listDivider"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/imageView_decoration" />
+
+            <TextView
+                android:id="@+id/textView_settings_heartrate_info"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginEnd="24dp"
+                android:text="@string/settings_heartrate_info"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/view" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/settings_heartrate_switch_main"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="24dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textView_settings_heartrate_info"
+                android:checked="@={viewModel.trackingEnabled}"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                android:text="@string/settings_heartrate_switch_main"
+                android:textOn="@string/settings_heartrate_switch_main_on"
+                android:textOff="@string/settings_heartrate_switch_main_off"/>
+
+            <TextView
+                android:id="@+id/settings_heartrate_switch_main_summary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="-4dp"
+                android:layout_marginEnd="92dp"
+                android:importantForAccessibility="no"
+
+                android:text="@{viewModel.trackingEnabled ? @string/settings_heartrate_switch_main_on : @string/settings_heartrate_switch_main_off, default=@string/settings_heartrate_switch_main_off}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/settings_heartrate_switch_main" />
+
+
+            <TextView
+                android:id="@+id/settings_heartrate_source_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginEnd="24dp"
+                android:text="@string/settings_heartrate_source_header"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/settings_heartrate_switch_main_summary" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/settings_heartrate_source_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="24dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/settings_heartrate_source_header"
+                app:selectionRequired="true"
+                app:singleSelection="true"
+                checkedButtonDataBinding="@{viewModel.heartRateSensorModeLD, default=@id/settings_heartrate_source_button_simulated}">
+
+                <Button
+                    android:id="@+id/settings_heartrate_source_button_bluetooth"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:enabled="false"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_heartrate_source_button_bluetooth" />
+
+                <Button
+                    android:id="@+id/settings_heartrate_source_button_simulated"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_heartrate_source_button_simulated" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <TextView
+                android:id="@+id/settings_heartrate_connectionTest_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="24dp"
+                android:text="@string/settings_heartrate_connectionTest_header"
+                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/settings_heartrate_source_button" />
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="24dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/settings_heartrate_connectionTest_header">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings_heartrate_connectionTest_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:enabled="@{settingsHeartrateSwitchMain.checked, default=false}"
+                    android:elevation="8dp"
+                    android:text="@string/settings_heartrate_connectionTest_button"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ProgressBar
+                    android:id="@+id/settings_heartrate_connectionTest_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:elevation="8dp"
+                    android:indeterminate="true"
+                    android:indeterminateTintMode="src_in"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="@+id/settings_heartrate_connectionTest_button"
+                    app:layout_constraintEnd_toEndOf="@+id/settings_heartrate_connectionTest_button"
+                    app:layout_constraintStart_toStartOf="@+id/settings_heartrate_connectionTest_button"
+                    app:layout_constraintTop_toTopOf="@+id/settings_heartrate_connectionTest_button" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+</layout>

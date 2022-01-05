@@ -32,6 +32,5 @@
     <string name="preferences_header_externalServices">Externe Dienste</string>
     <string name="preferences_header_communication">Kommunikation</string>
     <string name="preferences_externalServices_navigate_heartrateSensor">Herzfrequenz-Sensor einrichten</string>
-    <string name="preferences_externalServices_navigate_googleFit">Google Fit Anbindung einrichten</string>
     <string name="menu_settings_heartrate">Herzfrequenz-Sensor</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.text.format.DateFormat;
@@ -23,9 +24,11 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.preference.PreferenceManager;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Objects;
 
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.MainActivity;
@@ -34,6 +37,7 @@ import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.FragmentTrackingBikerunBi
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.databinding.FragmentTrackingSupBinding;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.model.tracking.TrackingDataPoint;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.service.ExerciseService;
+import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.date.TimeFormater;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingControl;
 import de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingState;
 
@@ -43,6 +47,7 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
 
     // Services
     public ExerciseService exerciseService;
+    SharedPreferences sp;
 
     // View bindings
     private StandUpPaddlingViewModel standUpPaddlingViewModel;
@@ -78,6 +83,7 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
                 standUpPaddlingViewModel.getTrackingType().getValue());
 
         requireActivity().bindService(exerciseServiceIntent, this, Context.BIND_AUTO_CREATE);
+        sp = PreferenceManager.getDefaultSharedPreferences(requireContext());
 
         return binding.getRoot();
     }
@@ -89,15 +95,19 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
             binding.trackingControl.fabMain.setEnabled(true);
         }
 
-        if (standUpPaddlingViewModel.getTrackingState().getValue() == TrackingState.ACTIVE) {
+        if (standUpPaddlingViewModel.getTrackingState().getValue() == TrackingState.ACTIVE ||
+                standUpPaddlingViewModel.getTrackingState().getValue() == TrackingState.PAUSED) {
             ((MainActivity) requireActivity()).lockNavigation(true, true);
         }
     }
 
     @Override
     public void onDestroyView() {
-        super.onDestroyView();
         binding = null;
+        exerciseService.removeOnNewTrackingPointListener(trackingLoop);
+        exerciseService.removeServiceReadyToTrackListener(readyToTrackListener);
+        requireActivity().unbindService(this);
+        super.onDestroyView();
     }
 
     @Override
@@ -143,9 +153,9 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
 
                     Log.d(TAG, "trackingLoop: Entries " + standUpPaddlingViewModel.getExercise().size());
                     standUpPaddlingViewModel.setTimeOfDay(SimpleDateFormat
-                            .getTimeInstance(SimpleDateFormat.MEDIUM).format(new Date()));
-                    standUpPaddlingViewModel.setDuration(DateFormat
-                            .format("HH:mm:ss", trackingDataPoint.getElapsedTime()).toString());
+                            .getTimeInstance(SimpleDateFormat.MEDIUM, Locale.GERMAN).format(new Date()));
+                    standUpPaddlingViewModel.setDuration(
+                            TimeFormater.EpochMilliToMilitaryTime(trackingDataPoint.getElapsedTime()));
                     standUpPaddlingViewModel
                             .setDistance(standUpPaddlingViewModel.getExercise()
                                     .getCurrentDistance() / 1000);
@@ -170,9 +180,9 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
                     switchTrackingState(TrackingState.PAUSED);
                     break;
                 case FINISHED:
-                    exerciseService.reset();
                     standUpPaddlingViewModel.resetValues();
                 case INITIAL:
+                    if (exerciseService != null) exerciseService.reset();
                 case PAUSED:
                     Log.d(TAG, "onTrackingControlClicked: Switch state to active");
                     switchTrackingState(TrackingState.ACTIVE);
@@ -180,6 +190,7 @@ public class StandUpPaddlingFragment extends Fragment implements ServiceConnecti
             }
         } else if (view.getId() == R.id.fabFinish) {
             Log.d(TAG, "onTrackingControlClicked: Switch state to finished");
+            sp.edit().putInt("tracking_count", sp.getInt("tracking_count", 0) + 1).apply();
             switchTrackingState(TrackingState.FINISHED);
         }
     }

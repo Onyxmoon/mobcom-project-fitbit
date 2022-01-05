@@ -25,12 +25,12 @@ public class HomeFragment extends Fragment {
         homeViewModel =
                 new ViewModelProvider(this).get(HomeViewModel.class);
 
+        sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
+        initializeViewContent();
+
         binding = FragmentHomeBinding.inflate(inflater, container, false);
         binding.setViewModel(homeViewModel);
-
-        sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
-
-        initializeViewContent();
+        binding.setLifecycleOwner(getViewLifecycleOwner());
 
         return binding.getRoot();
     }
@@ -43,6 +43,9 @@ public class HomeFragment extends Fragment {
         } else {
             homeViewModel.setGreetings(getString(R.string.home_greeting));
         }
+
+        homeViewModel.setExerciseCount(String
+                .valueOf(sharedPreferences.getInt("tracking_count", 0)));
     }
 
     @Override

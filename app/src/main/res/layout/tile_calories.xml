@@ -6,7 +6,7 @@
     <data>
         <variable
             name="tileValue"
-            type="java.lang.String" />
+            type="Integer" />
         <variable
             name="tileUnit"
             type="java.lang.String" />
@@ -59,7 +59,7 @@
                 android:layout_gravity="center"
                 android:fontFeatureSettings="tnum"
                 android:maxLines="1"
-                android:text='@{tileValue, default="25"}'
+                android:text='@{Integer.toString(tileValue), default="25"}'
                 android:textAppearance="@style/TextAppearance.MaterialComponents.Headline4"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textStyle="bold" />

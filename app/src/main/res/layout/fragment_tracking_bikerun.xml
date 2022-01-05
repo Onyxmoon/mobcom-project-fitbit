@@ -9,7 +9,7 @@
             type="de.hsfl.ws2021mobcom.gruppe1.fitapp.utilitiy.tracking.general.TrackingState" />
         <variable
             name="viewModel"
-            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.track.TrackViewModel" />
+            type="de.hsfl.ws2021mobcom.gruppe1.fitapp.ui.tracking.bikerun.BikeRunViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Tracking not started"
+            android:text='@{viewModel.trackingState == TrackingState.INITIAL ? @string/tracking_status_initial : viewModel.trackingState == TrackingState.FINISHED ? @string/tracking_status_finished : viewModel.trackingState == TrackingState.PAUSED ? @string/tracking_status_paused : @string/tracking_status_active, default=@string/tracking_status_initial}'
             android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -48,7 +48,8 @@
                 layout="@layout/tile_time"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="16dp" />
+                android:layout_margin="16dp"
+                bind:tileValue='@{viewModel.trackingState == TrackingState.INITIAL || viewModel.trackingState == TrackingState.FINISHED ? "--:--:--" : viewModel.timeOfDay}'/>
         </androidx.cardview.widget.CardView>
 
 
@@ -71,7 +72,9 @@
                 layout="@layout/tile_calories"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="16dp" />
+                android:layout_margin="16dp"
+                bind:tileValue="@{viewModel.calories}"
+                bind:tileUnit='@{"kcal"}'/>
         </androidx.cardview.widget.CardView>
 
         <androidx.cardview.widget.CardView
@@ -100,13 +103,17 @@
                     android:layout_weight="1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="24dp" />
+                    android:layout_marginEnd="24dp"
+                    bind:tileValue="@{viewModel.heartRate}"
+                    bind:tileUnit='@{"bpm"}'/>
                 <include
                     layout="@layout/tile_heartrate_average"
                     android:layout_weight="1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="24dp"/>
+                    android:layout_marginStart="24dp"
+                    bind:tileValue="@{viewModel.heartRateAverage}"
+                    bind:tileUnit='@{"bpm"}'/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
@@ -146,14 +153,18 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_marginEnd="24dp"
-                        android:layout_weight="1" />
+                        android:layout_weight="1"
+                        bind:tileValue="@{viewModel.distance}"
+                        bind:tileUnit='@{"km"}'/>
 
                     <include
                         layout="@layout/tile_speed_average"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_marginStart="24dp"
-                        android:layout_weight="1" />
+                        android:layout_weight="1"
+                        bind:tileValue="@{viewModel.averageSpeed}"
+                        bind:tileUnit='@{"km/h"}'/>
                 </LinearLayout>
 
 
@@ -193,7 +204,7 @@
                                 android:layout_gravity="center"
                                 android:fontFeatureSettings="tnum"
                                 android:maxLines="1"
-                                android:text='11'
+                                android:text='@{viewModel.speed, default=0}'
                                 android:textAppearance="@style/TextAppearance.MaterialComponents.Headline4"
                                 android:textColor="?android:attr/textColorPrimary"
                                 android:textStyle="bold" />
@@ -234,7 +245,8 @@
 
         <include
             android:id="@+id/tracking_control"
-            layout="@layout/overlay_tracking_control" />
+            layout="@layout/overlay_tracking_control"
+            android:elevation="32dp"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

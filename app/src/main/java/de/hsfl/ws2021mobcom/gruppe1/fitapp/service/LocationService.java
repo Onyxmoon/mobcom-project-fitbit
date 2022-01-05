@@ -49,30 +49,16 @@ public class LocationService extends Service implements LocationListener {
     }
 
     @Override
-    public void onLocationChanged(@NonNull Location location) {
-        /*
-        Log.d(TAG, "Latitude is " + location.getLatitude());
-        Log.d(TAG, "Longitude is " + location.getLongitude());
-        Log.d(TAG, "Altitude is " + location.getAltitude());
-        Log.d(TAG, "Speed is " + location.getSpeed());
-        Log.d(TAG, "Accuracy is " + location.getAccuracy());
-        Log.d(TAG, "Bearing is " + location.getBearing());
-        */
-
-        Log.d(TAG, "onLocationChanged: Updated position: " + location);
-        currentLocation = location;
-
-        if (!isLocationAlreadyFixed) {
-            for (OnLocationFixedListener onLocationFixedListener : this.listeners) {
-                onLocationFixedListener.onPositionFixed();
-            }
-            isLocationAlreadyFixed = true;
-        }
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        return Service.START_STICKY;
     }
 
     @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        return Service.START_STICKY;
+    public void onDestroy() {
+        Log.d(TAG, "onDestroy: Service has been terminated");
+        // Disable location updates from manager
+        locationManager.removeUpdates(this);
+        super.onDestroy();
     }
 
     @SuppressLint("MissingPermission")
@@ -96,17 +82,41 @@ public class LocationService extends Service implements LocationListener {
     }
 
     @Override
-    public void onDestroy() {
-        Log.d(TAG, "onDestroy: Service has been terminated");
-        // Disable location updates from manager
-        locationManager.removeUpdates(this);
-        super.onDestroy();
+    public void onLocationChanged(@NonNull Location location) {
+        /*
+        Log.d(TAG, "Latitude is " + location.getLatitude());
+        Log.d(TAG, "Longitude is " + location.getLongitude());
+        Log.d(TAG, "Altitude is " + location.getAltitude());
+        Log.d(TAG, "Speed is " + location.getSpeed());
+        Log.d(TAG, "Accuracy is " + location.getAccuracy());
+        Log.d(TAG, "Bearing is " + location.getBearing());
+        */
+
+        Log.d(TAG, "onLocationChanged: Updated position: " + location);
+        currentLocation = location;
+
+        if (!isLocationAlreadyFixed) {
+            for (OnLocationFixedListener onLocationFixedListener : this.listeners) {
+                onLocationFixedListener.onLocationFixed();
+            }
+            isLocationAlreadyFixed = true;
+        }
+    }
+
+    @Override
+    public void onProviderDisabled(@NonNull String provider) {
+        Log.d(TAG, "onProviderDisabled: " + provider + " has been disabled.");
+    }
+
+    @Override
+    public void onProviderEnabled(@NonNull String provider) {
+        Log.d(TAG, "onProviderEnabled: " + provider + " has been enabled.");
     }
 
     public void addPositionFixedListener(OnLocationFixedListener locationFixedListener) {
         listeners.add(locationFixedListener);
         if (isLocationAlreadyFixed) {
-            locationFixedListener.onPositionFixed();
+            locationFixedListener.onLocationFixed();
         }
     }
 
@@ -125,7 +135,7 @@ public class LocationService extends Service implements LocationListener {
     }
 
     public interface OnLocationFixedListener {
-        public void onPositionFixed();
+        public void onLocationFixed();
     }
 }
 
